@@ -147,6 +147,17 @@
 /processorParam:Version=3.8.5.1
 /build:Sprites/additionalItemSprites.png
 
+#begin Sprites/armadillo-campfire.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Sprites/armadillo-campfire.png
+
 #begin Sprites/background-sky.png
 /importer:TextureImporter
 /processor:TextureProcessor

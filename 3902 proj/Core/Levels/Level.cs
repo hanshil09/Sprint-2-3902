@@ -78,6 +78,10 @@ namespace ArmadilloGame.Core
         }
 
         public IReadOnlyList<IBlock> Blocks => blocks;
+        public IEnumerable<Rectangle> DoorBounds => doors.Select(door => door.Bounds);
+        public IEnumerable<Vector2> CampPositions => data.Objects
+            .Where(placement => placement.Kind == ObjectKind.Camp)
+            .Select(placement => CellPosition(placement.Column, placement.Row));
 
         public IReadOnlyList<IItem> Items => items;
 
