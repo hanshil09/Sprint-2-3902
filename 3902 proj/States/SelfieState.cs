@@ -19,19 +19,14 @@ namespace ArmadilloGame.States
         private readonly Action shutter;
         private IController controller;
         private bool active;
-        private readonly Func<Room> room;
-        private readonly Color background;
 
-        public SelfieState(SelfieScreen screen, Action close, Action toggleMute, Action quit, Action shutter,
-            Func<Room> room, Color background)
+        public SelfieState(SelfieScreen screen, Action close, Action toggleMute, Action quit, Action shutter)
         {
             this.screen = screen;
             this.close = close;
             this.toggleMute = toggleMute;
             this.quit = quit;
             this.shutter = shutter;
-            this.room = room;
-            this.background = background;
         }
 
         public bool Open(Room room, IPlayer player, Matrix camera)
@@ -56,7 +51,7 @@ namespace ArmadilloGame.States
 
         public void Draw(SpriteBatch batch)
         {
-            if (screen.Draw(batch, room(), background)) shutter();
+            if (screen.Draw(batch)) shutter();
         }
 
         public void Dispose() => screen.Dispose();

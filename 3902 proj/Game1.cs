@@ -393,13 +393,12 @@ namespace ArmadilloGame
                     new SelfieSpriteFactory(Content),
                     controlsOverlay,
                     ScreenWidth,
-                    ScreenHeight),
+                    ScreenHeight,
+                    DrawGameplayWorld),
                 CloseSelfie,
                 ToggleMute,
                 Exit,
-                audio.PlayShutter,
-                () => ActiveRoom,
-                GameplayColor);
+                audio.PlayShutter);
 
             galleryState = new GalleryState(
                 GraphicsDevice,
@@ -451,7 +450,7 @@ namespace ArmadilloGame
             base.Update(gameTime);
         }
 
-        private void CaptureGameplayShadows(Room room)
+        private void CaptureGameplayShadows(Room room, Action<SpriteBatch> drawEnemies, Action<SpriteBatch> drawActors)
         {
             shadowRenderer.Capture(spriteBatch =>
             {
@@ -467,18 +466,8 @@ namespace ArmadilloGame
                     item.Draw(spriteBatch);
                 }
 
-                // Enemies
-                foreach (IGameObject enemy in room.Enemies.Objects)
-                {
-                    if (enemy is not IEnemy combatant || !combatant.IsDestroyed)
-                    {
-                        enemy.Draw(spriteBatch);
-                    }
-                }
-
-                // Player
-                Player.Draw(spriteBatch);
-
+                drawEnemies(spriteBatch);
+                drawActors(spriteBatch);
             }, camera.GetViewMatrix());
         }
         protected override void Dispose(bool disposing)
@@ -552,16 +541,20 @@ namespace ArmadilloGame
 
         private void DrawActiveGameplay()
         {
-            GraphicsDevice.Clear(GameplayColor);
-            DrawGameplay();
+            Room room = roomManager.ActiveRoom;
+            DrawGameplayWorld(room);
+
+            spriteBatch.Begin(samplerState: SamplerState.PointClamp);
+            barrelStorm.DrawOverlay(spriteBatch);
+            DrawHud(room);
+            spriteBatch.End();
         }
 
-
-        private void DrawGameplay()
+        private void DrawGameplayWorld(Room room, Action<SpriteBatch> drawEnemies = null,
+            Action<SpriteBatch> drawActors = null)
         {
-            Room room = roomManager.ActiveRoom;
-
-            CaptureGameplayShadows(room);
+            CaptureGameplayShadows(room, drawEnemies ?? room.DrawEnemies, drawActors ?? Player.Draw);
+            GraphicsDevice.Clear(GameplayColor);
 
             // Background
             spriteBatch.Begin(
@@ -583,12 +576,16 @@ namespace ArmadilloGame
                 samplerState: SamplerState.PointClamp,
                 transformMatrix: camera.GetViewMatrix());
 
-            room.Draw(spriteBatch);
+            room.Draw(spriteBatch, drawEnemies);
             campRenderer.Draw(spriteBatch, checkpoints.Camp, checkpoints.IsActive);
             barrelStorm.DrawParticles(spriteBatch);
-            DrawAimPreview();
-            Player.Draw(spriteBatch);
-            shotgun.Draw(spriteBatch, Player);
+            if (drawActors == null)
+            {
+                DrawAimPreview();
+                Player.Draw(spriteBatch);
+                shotgun.Draw(spriteBatch, Player);
+            }
+            else drawActors(spriteBatch);
 
             spriteBatch.End();
 
@@ -596,14 +593,6 @@ namespace ArmadilloGame
             gameplayFilmGrain.Draw(
                 spriteBatch,
                 new Rectangle(0, 0, ScreenWidth, ScreenHeight));
-
-            // HUD and overlays
-            spriteBatch.Begin(samplerState: SamplerState.PointClamp);
-
-            barrelStorm.DrawOverlay(spriteBatch);
-            DrawHud(room);
-
-            spriteBatch.End();
         }
         private void DrawAimPreview()
         {
@@ -644,7 +633,7 @@ namespace ArmadilloGame
 
             controlsOverlay.DrawSmallText(
                 spriteBatch,
-                selfieNeedsSpace ? "F2: Need space" : "F2: Selfie",
+                selfieNeedsSpace ? "F2: Need clear ground" : "F2: Selfie",
                 728, 86, false);
 
             controlsOverlay.DrawSmallText(

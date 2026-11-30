@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -113,9 +114,17 @@ namespace ArmadilloGame.Core
 
         /// <summary>Draws the level and the active enemies and projectiles.</summary>
         /// <param name="spriteBatch">The sprite batch used for drawing.</param>
-        public void Draw(SpriteBatch spriteBatch)
+        /// <param name="drawEnemyPoses">Optional replacement for the live enemy sprites.</param>
+        public void Draw(SpriteBatch spriteBatch, Action<SpriteBatch> drawEnemyPoses = null)
         {
             Level.Draw(spriteBatch);
+            if (drawEnemyPoses == null) DrawEnemies(spriteBatch);
+            else drawEnemyPoses(spriteBatch);
+            Projectiles.Draw(spriteBatch);
+        }
+
+        public void DrawEnemies(SpriteBatch spriteBatch)
+        {
             foreach (IGameObject enemy in Enemies.Objects)
             {
                 if (enemy is not IEnemy combatant || !combatant.IsDestroyed)
@@ -123,7 +132,6 @@ namespace ArmadilloGame.Core
                     enemy.Draw(spriteBatch);
                 }
             }
-            Projectiles.Draw(spriteBatch);
         }
 
         /// <summary>Collects items from the level for the player.</summary>
