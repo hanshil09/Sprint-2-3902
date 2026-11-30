@@ -256,6 +256,13 @@ internal class Player : IPlayer
         return true;
     }
 
+    public bool FirePistol()
+    {
+        if(IsInBallForm || !inventory.TryFirePistol()) return false;
+        Arsenal.FirePistol();
+        return true;
+    }
+
     public void EnterRoom(
         IReadOnlyList<IBlock> blocks,
         IProjectileManager projectiles,

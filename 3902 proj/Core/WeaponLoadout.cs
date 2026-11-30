@@ -6,7 +6,7 @@ namespace ArmadilloGame.Core
     // Boomerang has unlimited ammo; Pistol, Shotgun and Molotov are limited.
     internal sealed class WeaponLoadout
     {
-        public const int PistolUnlockAmmo = 30;
+        public const int PistolUnlockAmmo = 20;
         public const int ShotgunUnlockAmmo = 5;
         public const int MolotovUnlockAmmo = 3;
 

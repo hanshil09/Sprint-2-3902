@@ -21,13 +21,15 @@ namespace ArmadilloGame.Core
                 [ItemKind.ShieldBattery] = () => ShieldCount++,
                 [ItemKind.Energon] = () => EnergonCount++,
                 [ItemKind.Key] = () => KeyCount++,
+                [ItemKind.PistolAmmo] = () => PistolAmmo = PistolAmmo + 10,
+                [ItemKind.ShotgunAmmo] = () => ShotgunAmmo = ShotgunAmmo + 3,
                 [ItemKind.ShotgunCall] = () => HasShotgunCall = true,
                 [ItemKind.BombPack] = () => BombLevel = Math.Min(MaximumBombLevel, BombLevel + 1)
             };
         }
 
         public PlayerInventoryView View => new PlayerInventoryView(MedkitCount, ShieldCount, BombLevel, EnergonCount,
-            HasShotgunCall, ShotgunAmmo);
+            HasShotgunCall, PistolAmmo, ShotgunAmmo);
 
         public int MedkitCount { get; private set; }
 
@@ -41,6 +43,7 @@ namespace ArmadilloGame.Core
 
         public bool HasShotgunCall { get; private set; }
         public int ShotgunAmmo { get; private set; }
+        public int PistolAmmo {get; private set;}
         public bool ShotgunLoaded => ShotgunAmmo > 0;
 
         public bool TryUseShotgunCall()
@@ -55,6 +58,13 @@ namespace ArmadilloGame.Core
         {
             if (!ShotgunLoaded) return false;
             ShotgunAmmo--;
+            return true;
+        }
+
+        public bool TryFirePistol()
+        {
+            if(PistolAmmo == 0) return false;
+            PistolAmmo--;
             return true;
         }
 
