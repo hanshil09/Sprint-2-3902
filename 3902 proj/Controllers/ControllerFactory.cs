@@ -19,6 +19,7 @@ namespace ArmadilloGame.Controllers
         {
             KeyboardController keyboardController = new KeyboardController();
             keyboardController.RegisterSinglePressCommand(Keys.Tab, new GameActionCommand(game.OpenMap));
+            keyboardController.RegisterSinglePressCommand(Keys.F, new GameActionCommand(game.ActivateCamp));
             RegisterMovementCommands(keyboardController, player);
             keyboardController.RegisterSinglePressCommand(Keys.M, new ToggleMuteCommand(game));
             RegisterWeaponCommands(keyboardController, game);

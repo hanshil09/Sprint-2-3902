@@ -57,6 +57,9 @@ namespace ArmadilloGame
         private MapState mapState;
         private SelfieState selfieState;
         private GalleryState galleryState;
+        private RespawnState respawnState;
+        private CampRenderer campRenderer;
+        private readonly CheckpointManager checkpoints = new();
 
         // Gameplay systems
         private readonly RoomFactory roomFactory = new(
@@ -128,6 +131,39 @@ namespace ArmadilloGame
         public void ToggleHelp() => controlsOverlay.ToggleHelp();
 
         public void ToggleMute() => audio.ToggleMute();
+
+        public void ActivateCamp()
+        {
+            if (State != GameState.Gameplay) return;
+            if (checkpoints.Interact(Player)) audio.Play(GameSound.Item);
+        }
+
+        public void ReturnToCamp()
+        {
+            if (State != GameState.GameOver || !checkpoints.ActiveRoom.HasValue) return;
+            respawnState.Open();
+            SetState(GameState.Respawning, respawnState);
+        }
+
+        private void RestoreCheckpoint()
+        {
+            IPlayer root = Player;
+            while (root is PlayerDecorator decorator) root = decorator.Inner;
+            player = root;
+            ((Player)root).RestoreAtCamp();
+            shotgun.Reset();
+            barrelStorm.Reset();
+            weapons.CancelFire();
+            lastFirePhase = Controllers.FirePhase.Up;
+            roomManager.RespawnAt(checkpoints.ActiveRoom.Value, checkpoints.Respawn);
+            checkpoints.EnterRoom(ActiveRoom.Level, roomManager.ActiveRoomIndex);
+            collisionManager.SetWorldBounds(ActiveRoom.Level.WorldBounds);
+            collisionManager.BuildTree(ActiveRoom.GetCollisionObjects(root));
+            pendingDoor = null;
+            doorCooldownMs = DoorCooldownDurationMs;
+            camera.SnapTo(PlayerBounds(), ActiveRoom.Level.WorldBounds);
+            Player = new RespawnProtection(root, this);
+        }
 
         public void OpenSelfie()
         {
@@ -237,6 +273,7 @@ namespace ArmadilloGame
             barrelStorm?.Reset();
             InitializeGameObjects();
             SetState(GameState.StartMenu, menuState);
+            menuState.Open();
             audio.StartTitleMusic();
             Window.Title = MenuTitle;
         }
@@ -314,6 +351,9 @@ namespace ArmadilloGame
             SpriteFont uiFontLarge = Content.Load<SpriteFont>("Fonts/Controls-Large");
 
             controlsOverlay = new ControlsOverlay(uiFontLarge, GraphicsDevice);
+            campRenderer = new CampRenderer(Content.Load<Texture2D>("Sprites/armadillo-campfire"));
+            respawnState = new RespawnState(GraphicsDevice, DrawActiveGameplay,
+                RestoreCheckpoint, () => { StartGame(); RefreshGameplayController(); });
 
             shadowRenderer = new ShadowRenderer(
             GraphicsDevice,
@@ -333,7 +373,9 @@ namespace ArmadilloGame
                 Exit,
                 () => State,
                 () => Player,
-                MenuColor);
+                MenuColor,
+                ReturnToCamp,
+                () => checkpoints.ActiveRoom.HasValue);
 
             titleScreenState = new TitleScreenState(
                 titleTexture,
@@ -341,8 +383,8 @@ namespace ArmadilloGame
                 uiFontLarge,
                 () =>
                 {
-                    menuState.Open(false);
                     SetState(GameState.StartMenu, menuState);
+                    menuState.Open();
                 });
 
             selfieState = new SelfieState(
@@ -449,6 +491,7 @@ namespace ArmadilloGame
                 selfieState?.Dispose();
                 galleryState?.Dispose();
                 titleScreenState?.Dispose();
+                respawnState?.Dispose();
 
                 // Rendering
                 shadowRenderer?.Dispose();
@@ -541,6 +584,7 @@ namespace ArmadilloGame
                 transformMatrix: camera.GetViewMatrix());
 
             room.Draw(spriteBatch);
+            campRenderer.Draw(spriteBatch, checkpoints.Camp, checkpoints.IsActive);
             barrelStorm.DrawParticles(spriteBatch);
             DrawAimPreview();
             Player.Draw(spriteBatch);
@@ -592,6 +636,11 @@ namespace ArmadilloGame
         private void DrawHud(Room room)
         {
             playerHud.Draw(spriteBatch, Player, weapons);
+            if (checkpoints.Camp?.CanInteract(Player) == true)
+            {
+                string prompt = checkpoints.IsActive ? "Checkpoint set" : "F: Light / activate camp";
+                controlsOverlay.DrawSmallText(spriteBatch, prompt, 26, 119, true);
+            }
 
             controlsOverlay.DrawSmallText(
                 spriteBatch,
@@ -634,6 +683,7 @@ namespace ArmadilloGame
 
         private void InitializeGameObjects()
         {
+            checkpoints.Reset();
             shotgun.Reset();
             selfieNeedsSpace = false;
 
@@ -693,6 +743,7 @@ namespace ArmadilloGame
             doorCooldownMs = 0;
             lockedDoorSoundCooldownMs = 0;
             unlockedDoors.Clear();
+            checkpoints.EnterRoom(initialLevel, 0);
 
             RefreshGameplayController();
         }
@@ -754,6 +805,7 @@ namespace ArmadilloGame
             weapons.Update(Player, gameTime);
 
             activeRoom.Update(gameTime);
+            if (checkpoints.Update(gameTime)) audio.Play(GameSound.Pickup);
 
             barrelStorm.Update(gameTime, camera.ViewBounds);
 
@@ -817,7 +869,9 @@ namespace ArmadilloGame
             {
                 EndGame(
                     GameState.GameOver,
-                    "Game Over - R to reset, Q to quit");
+                    checkpoints.ActiveRoom.HasValue
+                        ? "Game Over - Returning to camp"
+                        : "Game Over - R to reset, Q to quit");
             }
             else if (roomManager.ActiveRoom.IsGoalReached)
             {
@@ -842,7 +896,7 @@ namespace ArmadilloGame
 
             Window.Title = title;
 
-            menuState.Open(true);
+            menuState.Open();
         }
 
         // Resolves a door the player touched:
@@ -926,6 +980,7 @@ namespace ArmadilloGame
             selfieNeedsSpace = false;
 
             switchRoom();
+            checkpoints.EnterRoom(ActiveRoom.Level, roomManager.ActiveRoomIndex);
 
             // Arm the door cooldown so the player does not re-trigger a door on arrival.
             doorCooldownMs = DoorCooldownDurationMs;

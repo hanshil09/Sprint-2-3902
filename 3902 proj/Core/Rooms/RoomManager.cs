@@ -71,6 +71,17 @@ namespace ArmadilloGame.Core
             SwitchTo((ActiveRoomIndex + 1) % RoomCount);
         }
 
+        public void RespawnAt(int roomIndex, Vector2 position)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(roomIndex);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(roomIndex, RoomCount);
+            ActiveRoom.Unload();
+            ActiveRoom = roomFactory(roomIndex);
+            ActiveRoomIndex = roomIndex;
+            if (roomIndex != HubRoomIndex) ActiveRoom.Level.LockReturnDoor(HubRoomIndex);
+            player.EnterRoom(ActiveRoom.Level.Blocks, ActiveRoom.Projectiles, position, ActiveRoom.Level.Gravity);
+        }
+
         public void SwitchPrevious()
         {
             SwitchTo((ActiveRoomIndex - 1 + RoomCount) % RoomCount);

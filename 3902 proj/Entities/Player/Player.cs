@@ -275,6 +275,15 @@ internal class Player : IPlayer
     }
 
     internal void RefreshGroundState() => form.RefreshSprite();
+    internal void RestoreAtCamp()
+    {
+        health.Restore();
+        shield.Clear();
+        movement.Reset();
+        form.Reset();
+        MovementLocked = false;
+        SpeedScale = 1f;
+    }
     public void SetState(IPlayerState newState) => form.SetState(newState);
 
     public void Update(GameTime gameTime)

@@ -1,5 +1,11 @@
 using ArmadilloGame.Core;
 
+if (args.Contains("--checkpoints"))
+{
+    CheckpointChecks.Run();
+    return;
+}
+
 if (args.Contains("--boss"))
 {
     BossChecks.Run();

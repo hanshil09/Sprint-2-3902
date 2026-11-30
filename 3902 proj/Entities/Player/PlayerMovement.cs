@@ -77,6 +77,12 @@ internal sealed class PlayerMovement
     public void Bounce(float speed) => collisions.Launch(player, physics, speed);
     public void ApplyKnockback() => collisions.TryGroundedJump(player, physics, KnockbackSpeed);
     public void SetGravity(float gravity) => physics.SetGravity(gravity);
+    public void Reset()
+    {
+        IsMoving = false;
+        movedThisFrame = false;
+        physics.VerticalVelocity = 0;
+    }
 
     // Turns the player to face a horizontal direction without moving (used to face the aim).
     public bool FaceToward(Direction direction)
