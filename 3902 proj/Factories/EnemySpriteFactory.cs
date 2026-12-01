@@ -7,7 +7,7 @@ using ArmadilloGame.Sprites;
 
 namespace ArmadilloGame.Factories
 {
-    internal class EnemySpriteFactory
+    internal partial class EnemySpriteFactory
     {
         private const int EnemyWidth = 3 * 16;
         private const int EnemyHeight = 3 * 16;
@@ -66,6 +66,8 @@ namespace ArmadilloGame.Factories
         public void LoadAllTextures(ContentManager content)
         {
             enemySpriteSheet = content.Load<Texture2D>("Sprites/enemySprites");
+            ArmadilloGame.UI.ArenaHud.Load(content);
+            ArenaSpriteAtlas.Load(content);
             objectSpriteSheet = content.Load<Texture2D>(SpriteAtlas.AssetName);
         }
 
@@ -73,8 +75,8 @@ namespace ArmadilloGame.Factories
         {
             if (kind == EnemyKind.Warlord)
             {
-                // Small preview of the boss for the object showcase; the real boss uses CreateBossSprite.
-                return new AnimatedSprite(objectSpriteSheet, SpriteAtlas.BossIdle, EnemyWidth, EnemyHeight, tint, BossFrameTime);
+                // Use the same eagle design in the object showcase and the final fight.
+                return new EagleSprite(tint, EnemyWidth, false);
             }
             if (kind == EnemyKind.Sentry || kind == EnemyKind.Sentinel)
             {
@@ -99,22 +101,6 @@ namespace ArmadilloGame.Factories
             return new AnimatedSprite(
                 enemySpriteSheet, frames,
                 EnemyWidth, EnemyHeight, tint, IdleFrameTime, effects);
-        }
-
-        public ISprite CreateBossSprite(BossPose pose, Color tint, int size = BossSize)
-        {
-            return pose switch
-            {
-                BossPose.Attack => Still(SpriteAtlas.BossAttack, tint, size),
-                BossPose.Enraged => new AnimatedSprite(objectSpriteSheet, SpriteAtlas.BossEnraged, size, size, tint, BossFrameTime / 2),
-                BossPose.Defeated => Still(SpriteAtlas.BossDefeated, tint, size),
-                _ => new AnimatedSprite(objectSpriteSheet, SpriteAtlas.BossIdle, size, size, tint, BossFrameTime)
-            };
-        }
-
-        private ISprite Still(Rectangle frame, Color tint, int size)
-        {
-            return new TextureRegionSprite(objectSpriteSheet, frame, size, size, tint);
         }
 
         private static bool ArtFacesLeft(EnemyKind kind)

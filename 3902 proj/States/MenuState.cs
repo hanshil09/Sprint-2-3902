@@ -8,81 +8,85 @@ using ArmadilloGame.Core;
 using ArmadilloGame.Interfaces;
 using ArmadilloGame.UI;
 
-namespace ArmadilloGame.States
+namespace ArmadilloGame.States;
+
+// Supports start, victory, and death with an optional camp checkpoint.
+internal sealed partial class MenuState : IGameState
 {
-    // Handles the start, game-over and victory screens.
-    internal sealed class MenuState : IGameState
+    private const double CampReturnSeconds = 3;
+    private readonly ControlsOverlay overlay;
+    private readonly GraphicsDevice graphics;
+    private readonly Action start;
+    private readonly Action reset;
+    private readonly Action mute;
+    private readonly Action quit;
+    private readonly Func<KeyboardState> getKeyboardState;
+    private readonly Func<GameState> state;
+    private readonly Func<IPlayer> player;
+    private readonly Color background;
+    private readonly Action respawn;
+    private readonly Func<bool> canRespawn;
+    private IController controller;
+    private double respawnSecondsRemaining;
+
+    public MenuState(ControlsOverlay overlay, GraphicsDevice graphics,
+        Action start, Action reset, Action mute, Action quit,
+        Func<GameState> state, Func<IPlayer> player, Color background,
+        Action respawn = null, Func<bool> canRespawn = null,
+        Func<KeyboardState> getKeyboardState = null)
     {
-        private const double CampReturnSeconds = 3;
-
-        private readonly ControlsOverlay overlay;
-        private readonly GraphicsDevice graphics;
-        private readonly Action start;
-        private readonly Action reset;
-        private readonly Action mute;
-        private readonly Action quit;
-        private IController controller;
-        private readonly Func<GameState> state;
-        private readonly Func<IPlayer> player;
-        private readonly Color background;
-        private readonly Action respawn;
-        private readonly Func<bool> canRespawn;
-        private double respawnSecondsRemaining;
-
-        public MenuState(ControlsOverlay overlay, GraphicsDevice graphics,
-            Action start, Action reset, Action mute, Action quit,
-            Func<GameState> state, Func<IPlayer> player, Color background,
-            Action respawn, Func<bool> canRespawn)
+        this.overlay = overlay;
+        this.graphics = graphics;
+        this.start = start;
+        this.reset = reset;
+        this.mute = mute;
+        this.quit = quit;
+        this.state = state;
+        this.player = player;
+        this.background = background;
+        this.respawn = respawn;
+        this.canRespawn = canRespawn;
+        this.getKeyboardState = getKeyboardState;
+    }
+    public void Open()
+    {
+        GameState screen = state();
+        bool hasCheckpoint = screen == GameState.GameOver && respawn != null && canRespawn?.Invoke() == true;
+        respawnSecondsRemaining = 0;
+        KeyboardController keyboard = new KeyboardController(getKeyboardState);
+        if (hasCheckpoint)
         {
-            this.overlay = overlay;
-            this.graphics = graphics;
-            this.start = start;
-            this.reset = reset;
-            this.mute = mute;
-            this.quit = quit;
-            this.state = state;
-            this.player = player;
-            this.background = background;
-            this.respawn = respawn;
-            this.canRespawn = canRespawn;
+            respawnSecondsRemaining = CampReturnSeconds;
+            keyboard.RegisterSinglePressCommand(Keys.Enter, new GameActionCommand(respawn));
         }
-
-        public void Open()
+        if (screen == GameState.StartMenu)
         {
-            GameState screen = state();
-            bool hasCheckpoint = screen == GameState.GameOver && canRespawn();
-            respawnSecondsRemaining = hasCheckpoint ? CampReturnSeconds : 0;
-            KeyboardController keyboard = new KeyboardController();
-            if (hasCheckpoint)
-                keyboard.RegisterSinglePressCommand(Keys.Enter, new GameActionCommand(respawn));
-            if (screen == GameState.StartMenu)
-                keyboard.RegisterSinglePressCommand(Keys.Enter, new GameActionCommand(start));
-            else
-                keyboard.RegisterSinglePressCommand(Keys.R, new GameActionCommand(reset));
-            keyboard.RegisterSinglePressCommand(Keys.M, new GameActionCommand(mute));
-            keyboard.RegisterSinglePressCommand(new GameActionCommand(quit), Keys.Q, Keys.Escape);
-            controller = keyboard;
+            keyboard.RegisterSinglePressCommand(Keys.Enter, new GameActionCommand(start));
         }
-
-        public void Update(GameTime gameTime)
+        else
         {
-            controller.Update();
-            if (state() != GameState.GameOver || respawnSecondsRemaining <= 0) return;
-
-            respawnSecondsRemaining -= gameTime.ElapsedGameTime.TotalSeconds;
-            if (respawnSecondsRemaining <= 0) respawn();
+            keyboard.RegisterSinglePressCommand(Keys.R, new GameActionCommand(ResetToStartMenu));
         }
-
-        public void Draw(SpriteBatch batch)
+        keyboard.RegisterSinglePressCommand(Keys.M, new GameActionCommand(mute));
+        keyboard.RegisterSinglePressCommand(new GameActionCommand(quit), Keys.Q, Keys.Escape);
+        controller = keyboard;
+    }
+    private void ResetToStartMenu()
+    {
+        reset();
+        Open();
+    }
+    public void Update(GameTime gameTime)
+    {
+        controller.Update();
+        if (state() != GameState.GameOver || respawnSecondsRemaining <= 0)
         {
-            graphics.Clear(background);
-            batch.Begin(samplerState: SamplerState.PointClamp);
-            GameState screen = state();
-            if (screen == GameState.GameOver)
-                overlay.DrawGameOver(batch, graphics.Viewport, (int)Math.Ceiling(respawnSecondsRemaining));
-            else
-                overlay.DrawMenu(batch, graphics.Viewport, screen, player());
-            batch.End();
+            return;
+        }
+        respawnSecondsRemaining -= gameTime.ElapsedGameTime.TotalSeconds;
+        if (respawnSecondsRemaining <= 0)
+        {
+            respawn?.Invoke();
         }
     }
 }

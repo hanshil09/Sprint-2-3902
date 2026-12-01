@@ -31,10 +31,10 @@ namespace ArmadilloGame.Controllers
             // ` (backtick/tilde) toggles the dev-only keys so they do not clutter normal play.
             keyboardController.RegisterSinglePressCommand(Keys.OemTilde, new GameActionCommand(game.ToggleDevMode));
 
-            // Left button drives weapon firing (press / hold / release). Right button is unused.
+            // Left button fires the equipped weapon; right-click skips to the next room for testing.
             MouseController mouseController = new MouseController(
                 game.HandleFire,
-                new GameActionCommand(() => { }));
+                new RoomNavigationCommand(game, true));
 
             return new CompositeController(keyboardController, mouseController);
         }

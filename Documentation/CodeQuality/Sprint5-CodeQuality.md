@@ -1,0 +1,77 @@
+# Sprint 5 code quality changes
+
+## Eagle boss arena
+
+| File or folder | What changed and why it helps |
+|---|---|
+| `3902 proj/Content/Levels/fortress-07.room` | Six wooden ledges above the fire. The layout stays in the room file so it is easy to edit. |
+| `3902 proj/States/Eagle*State.cs` | Patrol, warning, swoop, and recovery each have one job. This improves cohesion and makes the attack order easier to follow. |
+| `3902 proj/Entities/Enemies/Boss.cs`, `BossCombat.cs`, `BossPresentation.cs` | Boss coordinates the fight, combat owns damage/freeze/projectiles, and presentation owns drawing. This improves cohesion and maintainability. Existing boss configuration and state interfaces are reused. |
+| `3902 proj/Entities/Enemies/BossConfiguration.cs`, `EnemyFreeze.cs` | Eagle settings reuse the existing boss and freeze code. Regular enemies keep their five-second freeze. The eagle gets one second plus three seconds of resistance. |
+| `3902 proj/Entities/Player/AirBoost.cs` | Boost timing and landing recharge are independent of keyboard and drawing code. This makes the rules reusable and easy to test. |
+| `3902 proj/Core/Rooms/BurningArena.cs`, `3902 proj/Entities/Objects/ArenaFire.cs` | Arena rules stay separate from normal movement. Fire uses the existing trigger collision system after player movement, so contact is checked at the player's current position. |
+| `3902 proj/Core/Rooms/Room.cs`, `RoomEnemyProgress.cs`, `RoomFactory.cs` | Room coordinates objects. The helper records enemy progress and key drops. Boss progress extinguishes fire immediately and keeps it out when the room is revisited. |
+| `3902 proj/Entities/Player/Player*.cs` | The existing Player class is organized into short partial files for movement, items, weapons, and room updates. Its existing components still own the rules. One defeat method lets lethal fire bypass shields and invincibility. Partial files keep the same class; they do not reduce its responsibilities by themselves. |
+| `3902 proj/Sprites/EagleSprite.cs`, `FeatherSprite.cs`, `3902 proj/UI/ArenaHud.cs` | Eagle art, feathers, and the boost indicator are separate from combat rules. They reuse the existing atlas texture. |
+| `3902 proj/Factories/EnemySpriteFactory.cs`, `EnemySpriteFactory.Boss.cs` | Existing boss sprite methods are grouped in a partial file to keep the modified factory within 120 lines. |
+| `RegressionChecks/EagleArenaChecks.cs`, `EagleAttackChecks.cs` | Checks cover boost limits, warned dives, freeze resistance, lethal fire, safe ledge traversal, and saved boss progress. |
+
+All new or modified C# files for this change stay at or below 120 lines, including blank lines. Ordinary if/else blocks are used. No commit or push was made.
+
+## Validation
+
+- Full game build passed with zero warnings and errors.
+- 23 eagle-arena checks passed, including both attack cycles.
+- Existing boss configuration checks passed.
+- All touched C# files are at most 120 lines, including blank lines.
+- Strict analysis still reports six issues in unchanged files: gameplay randomness in `FilmGrainRenderer`, unused `PlayerHud.HeadingColor`, constant shotgun branching in `PlayerArsenal`, and three disposal findings in `Game1`.
+- Older regression suites stop on existing fixtures: the room suite expects eight files but includes `test.room`, while pickup and room-progress fixtures have rooms shorter than the current player sprite. These fixtures and their spawn rules were not changed here.
+- Full manual playtesting and visual balance review are still needed.
+
+## Mouse room testing shortcut
+
+`3902 proj/Controllers/ControllerFactory.cs` connects right-click to the existing `RoomNavigationCommand`. This reuses the room-switching code. Left-click still fires. Right-click skips rooms for testing and bypasses normal door progression.
+
+## Restart after death or victory
+
+`3902 proj/States/MenuState.cs` now rebuilds start-menu controls after R resets the game. Previously, the screen changed but the menu still listened for R instead of Enter. This fixes correctness without changing the room or player reset rules.
+
+`3902 proj/Controllers/KeyboardController.cs` accepts an optional keyboard reader so `RegressionChecks/RestartChecks.cs` can test actual key presses without opening the game. Normal gameplay still reads the real keyboard. The check repeats death and victory restarts three times and checks held keys do not trigger repeated actions.
+
+## Staged eagle fight and approved sprite artwork
+
+The fight now has separate dive, barrel, crow, climb, and final stages. The first barrel and crow stages happen before the climb can start. At half health, the boss hides and cannot take damage while the player climbs. Each ledge flashes before becoming solid, checks that the player is clear, and stays available afterward. Reaching the summit brings the boss back for the final half of its health. Winning clears the remaining attacks, extinguishes the floor, and opens the upper beacon.
+
+| File or folder | Simple explanation and code quality benefit |
+|---|---|
+| `3902 proj/Core/Rooms/BossArena/EagleEncounter.cs` and `EncounterStage.cs` | Chooses the current stage. Hazard details stay outside this class. This improves cohesion and readability. Timings have named constants. |
+| `3902 proj/Core/Rooms/BossArena/BarrelRain.cs` | Owns barrel warnings and wave timing. It reuses `EnemyProjectile`, so barrels use the normal movement, block contact, and player damage rules. |
+| `3902 proj/Core/Rooms/BossArena/CrowFlock.cs` and `3902 proj/Entities/Enemies/BossArena/ArenaCrow.cs` | The flock limits helpers to three. Each crow owns its health, warning, movement, and freeze timer. The existing enemy interface lets player weapons hit it normally. |
+| `3902 proj/Core/Rooms/BossArena/AscentPath.cs`, `EagleAscent.cs`, and `ArenaLayout.cs` | Separates the platform route from boss visibility and phase changes. The route can be adjusted in one place. The summit was moved sideways after a movement check caught an overhead jump obstruction. |
+| `3902 proj/Entities/Objects/BossArena/AppearingPlatform.cs` | Reuses the normal block interface and collision system. It warns before appearing and cannot solidify inside the player. This improves correctness and reuse. |
+| `3902 proj/Entities/Enemies/Boss*.cs` and `3902 proj/States/Eagle*.cs` | Existing boss states now work at the lower and upper heights. The hidden boss has no hitbox. The first half of its health is protected from skipping the climb. Health hearts stay visible in the upper arena. |
+| `3902 proj/Core/Levels/Level*.cs` | Existing Level code was organized into partial files for doors, enemies, item collection, drops, layout, and runtime work. This keeps changed files short without squeezing statements. Partial files are still the same class; they do not by themselves reduce coupling. Only this named arena receives the new platforms and wood artwork. |
+| `3902 proj/Content/Sprites/eagle-boss-atlas.png`, `3902 proj/Sprites/ArenaSpriteAtlas.cs`, `EagleSprite.cs`, and `ArenaWoodSprite.cs` | Uses a transparent sprite sheet matching the approved eagle, crow, burning barrel, and wooden platform designs. One atlas keeps animation frames and texture loading together. Birds turn toward the player. |
+| `3902 proj/UI/ArenaWarnings.cs` and `ArenaHud.cs` | Drawing stays separate from attack rules. Shows landing markers, flashing platform outlines, boost readiness, and the current stage. |
+| `3902 proj/Entities/Projectiles/IceProjectile.cs` | Reuses the existing freeze effect for the new crows. |
+| `RegressionChecks/BossStageChecks.cs`, `BossHazardChecks.cs`, `AscentRouteChecks.cs`, and `BossStageFixture.cs` | Tests stage order, hidden-boss protection, warning timing, helper damage, safe platform appearance, cleanup, and real player jumps/boosts to all six ledges. |
+| `RegressionChecks/ArenaRenderCheck.cs` | Loads compiled game content and renders the real sprites and arena phases to `Documentation/BossArena-Preview.png`. This checks asset loading and source rectangles. It is a render check, not a full manual playtest. |
+
+### Validation for this extension
+
+- Full game/content build passed with no warnings or errors.
+- All 25 new stage, hazard, and climbing checks passed.
+- The 23 earlier eagle checks, existing boss configuration checks, and death/victory restart checks passed.
+- Real game assets were rendered and visually inspected.
+- Changed/new C# files remain at most 120 lines, including blank lines.
+- Strict analysis still reports the same six findings in unchanged files listed above. No new strict analyzer findings were reported for the boss extension.
+- Full manual playtesting and difficulty tuning are still needed. Nothing was committed or pushed.
+
+## Combining GitHub checkpoint and selfie changes with the boss work
+
+- Kept the staged boss layout and placed the incoming campfire marker beside the safe entrance ledge, above the lethal floor.
+- Kept `DoorBounds` and `CampPositions` in `Level.Layout.cs`, alongside the existing split Level files.
+- Kept `RestoreAtCamp` in `Player.Room.cs`, alongside the existing split Player files.
+- Kept the optional enemy-pose drawing callback and `DrawEnemies` method so selfie scenes still work with the boss room renderer.
+- Combined checkpoint return (Enter or the three-second countdown) with R resetting to a start menu where Enter works. Menu drawing lives in `MenuState.Drawing.cs` so the changed menu files stay under 120 lines.
+- Kept all incoming checkpoint checks and the boss/restart checks. `RegressionChecks/MergeCompatibilityChecks.cs` also checks menu checkpoint timing, cancelling that timer with R, and the safe boss-room camp placement.

@@ -470,3 +470,14 @@
 /processorParam:Version=3.8.5.1
 /build:Sprites/transformer-platformer-spritesheet.png
 
+
+#begin Sprites/eagle-boss-atlas.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Sprites/eagle-boss-atlas.png

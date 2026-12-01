@@ -8,7 +8,7 @@
         "name": "C#: _3902_proj Debug",
         "type": "dotnet",
         "request": "launch",
-        "projectPath": "${workspaceFolder}/_3902_proj.csproj"
+        "projectPath": "${workspaceFolder}/3902 proj.csproj"
       }
     ],
   }

@@ -1,10 +1,42 @@
 using ArmadilloGame.Core;
 
+if (args.Contains("--merge"))
+{
+    MergeCompatibilityChecks.Run();
+    return;
+}
+
 if (args.Contains("--checkpoints"))
 {
     CheckpointChecks.Run();
     return;
 }
+
+if (args.Contains("--arena-render"))
+{
+    using var preview = new ArenaRenderCheck();
+    preview.Run();
+    return;
+}
+
+if (args.Contains("--boss-stages"))
+{
+    BossStageChecks.Run();
+    return;
+}
+
+if (args.Contains("--restart"))
+{
+    RestartChecks.Run();
+    return;
+}
+
+if (args.Contains("--eagle"))
+{
+    EagleArenaChecks.Run();
+    return;
+}
+
 
 if (args.Contains("--boss"))
 {
