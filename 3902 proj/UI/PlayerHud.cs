@@ -87,7 +87,7 @@ internal sealed class PlayerHud
 
     public void Draw(
         SpriteBatch spriteBatch,
-        IPlayer player,
+        IPlayerHudInfo player,
         WeaponSelection weapons)
     {
         DrawPlayerStatus(spriteBatch, player);
@@ -96,7 +96,7 @@ internal sealed class PlayerHud
 
     private void DrawPlayerStatus(
         SpriteBatch spriteBatch,
-        IPlayer player)
+        IPlayerHudInfo player)
     {
         Rectangle panel = new Rectangle(
             StatusLeft,
@@ -160,7 +160,7 @@ internal sealed class PlayerHud
 
     private void DrawEquipment(
         SpriteBatch spriteBatch,
-        IPlayer player,
+        IPlayerHudInfo player,
         WeaponSelection weapons)
     {
         Rectangle panel = new Rectangle(

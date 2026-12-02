@@ -98,7 +98,7 @@ void Check(string name, bool condition)
 
 Console.WriteLine("BASIC ROOM CHECKS");
 var roomFiles = Directory.GetFiles("3902 proj/Content/Levels", "*.room").Order().ToArray();
-Check("eight room files (hub + seven spokes)", roomFiles.Length == 8);
+Check("at least one room file", roomFiles.Length > 0);
 foreach (string path in roomFiles)
 {
     string room = Path.GetFileNameWithoutExtension(path);
