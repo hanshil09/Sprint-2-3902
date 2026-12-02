@@ -46,6 +46,7 @@ namespace ArmadilloGame
         private ShadowRenderer shadowRenderer;
         private FilmGrainRenderer gameplayFilmGrain;
         private BackgroundRenderer backgroundRenderer;
+        private CloudRenderer cloudRenderer;
 
         // Game states
         private GameState gameState;
@@ -334,6 +335,7 @@ namespace ArmadilloGame
             // Load the repeating background.
             backgroundTexture = Content.Load<Texture2D>("Sprites/Brown");
             backgroundRenderer = new BackgroundRenderer(backgroundTexture);
+            cloudRenderer = new CloudRenderer(GraphicsDevice);
 
             shotgun = new ShotgunAbility(
                 Content.Load<Texture2D>("Sprites/Shotgun-helper"),
@@ -462,6 +464,7 @@ namespace ArmadilloGame
 
         protected override void Update(GameTime gameTime)
         {
+            cloudRenderer?.Update(gameTime);
             currentState.Update(gameTime);
             UpdateCampAudio();
             base.Update(gameTime);
@@ -516,6 +519,7 @@ namespace ArmadilloGame
                 // Rendering
                 shadowRenderer?.Dispose();
                 gameplayFilmGrain?.Dispose();
+                cloudRenderer?.Dispose();
 
                 // Gameplay systems
                 barrelStorm?.Dispose();
@@ -592,6 +596,11 @@ namespace ArmadilloGame
                 roomManager.ActiveRoomIndex);
 
             spriteBatch.End();
+            cloudRenderer.Draw(
+                spriteBatch,
+                camera.ViewBounds,
+                camera.GetViewMatrix(),
+                roomManager.ActiveRoomIndex);
 
             // Shadows
             shadowRenderer.Draw();
