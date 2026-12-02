@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework.Input;
 using ArmadilloGame.Interfaces;
@@ -9,13 +10,15 @@ namespace ArmadilloGame.Controllers
         private Dictionary<Keys, ICommand> controllerMappings;
         private Dictionary<Keys, ICommand> singlePressMappings;
         private KeyboardState previousState;
+        private readonly Func<KeyboardState> getKeyboardState;
 
-        public KeyboardController()
+        public KeyboardController(Func<KeyboardState> getKeyboardState = null)
         {
             controllerMappings = new Dictionary<Keys, ICommand>();
             singlePressMappings = new Dictionary<Keys, ICommand>();
             // Start from the current keys so a key held while the controller is rebuilt does not fire again.
-            previousState = Keyboard.GetState();
+            this.getKeyboardState = getKeyboardState ?? Keyboard.GetState;
+            previousState = this.getKeyboardState();
         }
 
         public void RegisterCommand(Keys key, ICommand command)
@@ -48,7 +51,7 @@ namespace ArmadilloGame.Controllers
 
         public void Update()
         {
-            KeyboardState currentState = Keyboard.GetState();
+            KeyboardState currentState = getKeyboardState();
             Keys[] pressedKeys = currentState.GetPressedKeys();
 
             foreach (Keys key in pressedKeys)

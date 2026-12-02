@@ -11,10 +11,27 @@ namespace ArmadilloGame.Entities
     {
         public static BossConfiguration Warlord { get; } = new BossConfiguration();
 
+        public static BossConfiguration Eagle { get; } = new BossConfiguration
+        {
+            IsEagle = true,
+            HitboxBottomInset = 18,
+            FreezeSeconds = 1,
+            FreezeRecoverySeconds = 3,
+            PhaseOneHealthNumerator = 1,
+            PhaseTwoHealthNumerator = 1,
+            PhaseHealthDenominator = 2,
+            CreateSprite = static (pose, tint, size) => new ArmadilloGame.Sprites.EagleSprite(tint, size, pose == BossPose.Attack),
+            CreateProjectileSprite = static () => new ArmadilloGame.Sprites.FeatherSprite()
+        };
+
+        public bool IsEagle { get; init; }
+        public double FreezeSeconds { get; init; } = 5;
+        public double FreezeRecoverySeconds { get; init; }
         public EnemyKind Kind { get; init; } = EnemyKind.Warlord;
         public int MaximumHealth { get; init; } = 30;
         public int Size { get; init; } = EnemySpriteFactory.BossSize;
         public int HitboxInset { get; init; } = 14;
+        public int HitboxBottomInset { get; init; }
         public int HealthHeartCount { get; init; } = 10;
         public Vector2 HealthHeartsPosition { get; init; } = new Vector2(318, 82);
         public Color NormalHealthColor { get; init; } = Color.Gold;
@@ -53,6 +70,20 @@ namespace ArmadilloGame.Entities
         public float EnragedChargeSpeed { get; init; } = 460f;
         public double DestructionSeconds { get; init; } = 1.8;
         public float SinkSpeed { get; init; } = 40f;
+
+        public int PhaseForHealth(int health)
+        {
+            int scaled = health * PhaseHealthDenominator;
+            if (scaled > MaximumHealth * PhaseOneHealthNumerator)
+            {
+                return 1;
+            }
+            if (scaled > MaximumHealth * PhaseTwoHealthNumerator)
+            {
+                return 2;
+            }
+            return 3;
+        }
 
         public Func<BossPose, Color, int, ISprite> CreateSprite { get; init; } =
             static (pose, tint, size) => EnemySpriteFactory.Instance.CreateBossSprite(pose, tint, size);
