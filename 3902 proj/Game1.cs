@@ -75,6 +75,7 @@ namespace ArmadilloGame
         private CollisionManager collisionManager;
         private RoomManager roomManager;
         private Camera2D camera;
+        private readonly DoorReentryGuard doorReentryGuard = new();
 
         private IPlayer player;
         private Door pendingDoor;
@@ -83,6 +84,7 @@ namespace ArmadilloGame
         private ShotgunAbility shotgun;
         private BarrelStorm barrelStorm;
         private readonly GameAudio audio = new();
+        private readonly LockedDoorSoundCooldown lockedDoorSoundCooldown = new();
 
         // Controllers
         private IController gameplayController;
@@ -100,7 +102,6 @@ namespace ArmadilloGame
         private bool devMode;
         private bool selfieNeedsSpace;
         private double doorCooldownMs;
-        private double lockedDoorSoundCooldownMs;
 
         private readonly HashSet<(int From, int To)> unlockedDoors = new();
 
@@ -754,7 +755,8 @@ namespace ArmadilloGame
 
             pendingDoor = null;
             doorCooldownMs = 0;
-            lockedDoorSoundCooldownMs = 0;
+            lockedDoorSoundCooldown.Reset();
+            doorReentryGuard.Reset();
             unlockedDoors.Clear();
             checkpoints.EnterRoom(initialLevel, 0);
 
@@ -825,11 +827,12 @@ namespace ArmadilloGame
 
             Door touchedDoor = pendingDoor;
             pendingDoor = null;
-
-            if (lockedDoorSoundCooldownMs > 0)
+            if (doorReentryGuard.ShouldSuppress(touchedDoor, PlayerBounds()))
             {
-                lockedDoorSoundCooldownMs -= gameTime.ElapsedGameTime.TotalMilliseconds;
+                touchedDoor = null;
             }
+
+            lockedDoorSoundCooldown.Update(gameTime.ElapsedGameTime);
             if (doorCooldownMs > 0)
             {
                 doorCooldownMs -= gameTime.ElapsedGameTime.TotalMilliseconds;
@@ -962,13 +965,13 @@ namespace ArmadilloGame
 
         private void PlayLockedDoorSound()
         {
-            if (lockedDoorSoundCooldownMs > 0) return;
+            if (!lockedDoorSoundCooldown.TryStart()) return;
             audio.Play(GameSound.DoorLocked);
-            lockedDoorSoundCooldownMs = DoorCooldownDurationMs;
         }
 
         private void SwitchRoom(System.Action switchRoom)
         {
+            int previousRoomIndex = roomManager.ActiveRoomIndex;
             shotgun.ClearSpaceWarning();
 
             barrelStorm.CancelRoomEffect();
@@ -977,6 +980,11 @@ namespace ArmadilloGame
 
             switchRoom();
             checkpoints.EnterRoom(ActiveRoom.Level, roomManager.ActiveRoomIndex);
+
+            if (roomManager.ActiveRoomIndex != previousRoomIndex)
+            {
+                doorReentryGuard.Arm(FindArrivalDoor(previousRoomIndex), PlayerBounds());
+            }
 
             // Arm the door cooldown so the player does not re-trigger a door on arrival.
             doorCooldownMs = DoorCooldownDurationMs;
@@ -993,6 +1001,18 @@ namespace ArmadilloGame
                 roomManager.ActiveRoom.Level.WorldBounds);
 
             RefreshGameplayController();
+        }
+
+        private Door FindArrivalDoor(int fromRoomIndex)
+        {
+            foreach (IGameObject gameObject in roomManager.ActiveRoom.GetCollisionObjects(Player))
+            {
+                if (gameObject is Door door && door.TargetRoomIndex == fromRoomIndex)
+                {
+                    return door;
+                }
+            }
+            return null;
         }
 
         public void ActivateBarrelStorm()
