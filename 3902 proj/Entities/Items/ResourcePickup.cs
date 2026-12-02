@@ -30,6 +30,14 @@ namespace ArmadilloGame.Entities
             {
                 return false;
             }
+            if(kind == ItemKind.PistolAmmo)
+            {
+                player.AddWeaponAmmo(WeaponKind.Pistol, 10);
+            }
+            if(kind == ItemKind.ShotgunAmmo)
+            {
+                player.AddWeaponAmmo(WeaponKind.Shotgun, 3);
+            }
             collected = true;
             return true;
         }
