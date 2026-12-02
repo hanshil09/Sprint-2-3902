@@ -118,6 +118,69 @@
 /processorParam:Version=3.8.5.1
 /build:Audio/Victory.wav
 
+#begin Audio/BoomerangThrow.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/BoomerangThrow.wav
+
+#begin Audio/CampIgnite.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/CampIgnite.wav
+
+#begin Audio/CampSaved.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/CampSaved.wav
+
+#begin Audio/CampCrackle.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/CampCrackle.wav
+
+#begin Audio/EmptyTrigger.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/EmptyTrigger.wav
+
+#begin Audio/MolotovBurst.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/MolotovBurst.wav
+
+#begin Audio/MolotovThrow.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/MolotovThrow.wav
+
+#begin Audio/PistolFire.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/PistolFire.wav
+
+#begin Audio/ShotgunFire.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/ShotgunFire.wav
+
 #begin Fonts/Controls-Large.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor

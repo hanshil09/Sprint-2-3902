@@ -135,7 +135,10 @@ namespace ArmadilloGame
         public void ActivateCamp()
         {
             if (State != GameState.Gameplay) return;
-            if (checkpoints.Interact(Player)) audio.Play(GameSound.Item);
+            if (checkpoints.Interact(Player))
+            {
+                audio.Play(checkpoints.Camp.Phase == CampPhase.Lighting ? GameSound.CampIgnite : GameSound.CampSaved);
+            }
         }
 
         public void ReturnToCamp()
@@ -447,7 +450,22 @@ namespace ArmadilloGame
         protected override void Update(GameTime gameTime)
         {
             currentState.Update(gameTime);
+            UpdateCampAudio();
             base.Update(gameTime);
+        }
+
+        private void UpdateCampAudio()
+        {
+            const float hearingDistance = 220f;
+            const float maximumVolume = 0.30f;
+            float volume = 0f;
+            if (State == GameState.Gameplay && checkpoints.Camp is { Phase: CampPhase.Lit } camp)
+            {
+                Vector2 fire = camp.Position + new Vector2(24, 48);
+                float distance = Vector2.Distance(Player.Center, fire);
+                volume = maximumVolume * MathHelper.Clamp(1f - distance / hearingDistance, 0f, 1f);
+            }
+            audio.SetCampCrackleVolume(volume);
         }
 
         private void CaptureGameplayShadows(Room room, Action<SpriteBatch> drawEnemies, Action<SpriteBatch> drawActors)
@@ -794,7 +812,7 @@ namespace ArmadilloGame
             weapons.Update(Player, gameTime);
 
             activeRoom.Update(gameTime);
-            if (checkpoints.Update(gameTime)) audio.Play(GameSound.Pickup);
+            if (checkpoints.Update(gameTime)) audio.Play(GameSound.CampSaved);
 
             barrelStorm.Update(gameTime, camera.ViewBounds);
 

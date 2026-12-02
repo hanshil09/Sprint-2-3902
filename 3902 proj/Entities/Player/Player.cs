@@ -213,7 +213,7 @@ internal class Player : IPlayer
     // Fires the given weapon when it is unlocked and loaded, spending one shot.
     public bool FireWeapon(WeaponKind kind)
     {
-        if (IsInBallForm || !weapons.TryConsume(kind))
+        if (!TrySpendShot(kind))
         {
             return false;
         }
@@ -239,12 +239,21 @@ internal class Player : IPlayer
     // Throws a molotov with a charge fraction (0..1): longer charge = farther. Spends one molotov.
     public bool FireMolotov(float charge)
     {
-        if (IsInBallForm || !weapons.TryConsume(WeaponKind.Molotov))
+        if (!TrySpendShot(WeaponKind.Molotov))
         {
             return false;
         }
         Arsenal.ThrowMolotov(charge);
         return true;
+    }
+
+    private bool TrySpendShot(WeaponKind kind)
+    {
+        if (IsInBallForm || !weapons.IsUnlocked(kind)) return false;
+        if (weapons.TryConsume(kind)) return true;
+
+        PlaySound(GameSound.EmptyTrigger);
+        return false;
     }
 
     public bool UseShotgunCall() => inventory.TryUseShotgunCall();
