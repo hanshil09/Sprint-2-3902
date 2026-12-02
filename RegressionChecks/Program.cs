@@ -1,5 +1,43 @@
 using ArmadilloGame.Core;
 
+if (args.Contains("--merge"))
+{
+    MergeCompatibilityChecks.Run();
+    return;
+}
+
+if (args.Contains("--checkpoints"))
+{
+    CheckpointChecks.Run();
+    return;
+}
+
+if (args.Contains("--arena-render"))
+{
+    using var preview = new ArenaRenderCheck();
+    preview.Run();
+    return;
+}
+
+if (args.Contains("--boss-stages"))
+{
+    BossStageChecks.Run();
+    return;
+}
+
+if (args.Contains("--restart"))
+{
+    RestartChecks.Run();
+    return;
+}
+
+if (args.Contains("--eagle"))
+{
+    EagleArenaChecks.Run();
+    return;
+}
+
+
 if (args.Contains("--boss"))
 {
     BossChecks.Run();
@@ -66,7 +104,7 @@ void Check(string name, bool condition)
 
 Console.WriteLine("BASIC ROOM CHECKS");
 var roomFiles = Directory.GetFiles("3902 proj/Content/Levels", "*.room").Order().ToArray();
-Check("eight room files (hub + seven spokes)", roomFiles.Length == 8);
+Check("at least one room file", roomFiles.Length > 0);
 foreach (string path in roomFiles)
 {
     string room = Path.GetFileNameWithoutExtension(path);

@@ -19,14 +19,18 @@ namespace ArmadilloGame.UI
         private readonly RenderTarget2D photo;
         private readonly Texture2D whitePixel;
         private readonly SelfieSequence sequence = new();
-        private Matrix view;
+        private readonly Action<Room, Action<SpriteBatch>, Action<SpriteBatch>> drawWorld;
+        private Room room;
+        private IPlayer player;
         private Task<bool> save;
 
         public SelfieScreen(GraphicsDevice graphics, SelfieSpriteFactory sprites,
-            ControlsOverlay overlay, int width, int height)
+            ControlsOverlay overlay, int width, int height,
+            Action<Room, Action<SpriteBatch>, Action<SpriteBatch>> drawWorld)
         {
             this.graphics = graphics;
             this.overlay = overlay;
+            this.drawWorld = drawWorld;
             photo = new RenderTarget2D(graphics, width, height, false, SurfaceFormat.Color,
                 DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
             cast = new SelfieCast(sprites);
@@ -42,7 +46,8 @@ namespace ArmadilloGame.UI
                 photo.Width, photo.Height);
             if (!cast.Prepare(room, player, visibleWorld)) return false;
 
-            view = cameraView;
+            this.room = room;
+            this.player = player;
             sequence.Start(cast.RunDistance);
             save = null;
             return true;
@@ -50,15 +55,14 @@ namespace ArmadilloGame.UI
 
         public void Update(GameTime gameTime) => sequence.Update(gameTime.ElapsedGameTime.TotalSeconds);
 
-        public bool Draw(SpriteBatch batch, Room room, Color background)
+        public bool Draw(SpriteBatch batch)
         {
             bool capturing = sequence.Phase == SelfiePhase.Capture;
             if (capturing)
             {
-                Capture(batch, room, background);
+                Capture();
             }
-            graphics.Clear(background);
-            DrawScene(batch, room);
+            DrawScene();
             batch.Begin(samplerState: SamplerState.PointClamp);
             DrawOverlay(batch);
             batch.End();
@@ -71,38 +75,30 @@ namespace ArmadilloGame.UI
             photo.Dispose();
         }
 
-        private void Capture(SpriteBatch batch, Room room, Color background)
+        private void Capture()
         {
+            RenderTargetBinding[] previousTargets = graphics.GetRenderTargets();
             graphics.SetRenderTarget(photo);
             try
             {
-                graphics.Clear(background);
-                DrawScene(batch, room);
+                DrawScene();
             }
             finally
             {
-                graphics.SetRenderTarget(null);
+                graphics.SetRenderTargets(previousTargets);
             }
             save = SelfiePhoto.SaveAsync(photo);
             sequence.PhotoTaken();
         }
 
-        private void DrawScene(SpriteBatch batch, Room room)
+        private void DrawScene() =>
+            drawWorld(room, sequence.IsPosing ? cast.DrawEnemies : null, DrawActors);
+
+        private void DrawActors(SpriteBatch batch)
         {
-            batch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: view);
-            if (sequence.IsPosing)
-            {
-                room.Level.Draw(batch);
-                room.Projectiles.Draw(batch);
-                cast.DrawEnemies(batch);
-            }
-            else
-            {
-                room.Draw(batch);
-            }
-            cast.DrawPlayer(batch, sequence.IsPosing);
+            if (sequence.IsPosing) cast.DrawPlayerPose(batch);
+            else player.Draw(batch);
             cast.DrawClick(batch, sequence);
-            batch.End();
         }
 
         private void DrawOverlay(SpriteBatch batch)

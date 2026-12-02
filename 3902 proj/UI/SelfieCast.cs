@@ -20,7 +20,6 @@ namespace ArmadilloGame.UI
         private readonly List<IEnemy> unposedEnemies = new();
         private readonly SelfiePose[] clickPoses = new SelfiePose[4];
         private readonly SelfiePose[] exitPoses = new SelfiePose[2];
-        private SelfiePose playerStand;
         private SelfiePose playerPhoto;
         private SelfieMarks marks;
         private Point playerFeet;
@@ -36,13 +35,9 @@ namespace ArmadilloGame.UI
         {
             Point origin = new Point((int)(player.Position.X + player.Width / 2f),
                 (int)MathF.Round(player.Position.Y + player.Height));
-            playerStand = Centered(player.IsInBallForm
-                ? PlayerSpriteFactory.Instance.CreateBallSprite(player.Facing == Direction.Left)
-                : PlayerSpriteFactory.Instance.CreateStandingRobotSprite(player.Facing));
-            Rectangle playerSpace = Rectangle.Union(playerStand.BoundsAt(Point.Zero),
-                BothDirections(sprites.CreatePlayer(player.IsInBallForm, false)));
+            Rectangle playerSpace = BothDirections(sprites.CreatePlayer(player.IsInBallForm, false));
             SelfieStage stage = new SelfieStage(room.Level.Blocks, view);
-            if (!stage.TryFind(origin, playerSpace, ClickSpace(), out marks)) return false;
+            if (!stage.TryFindForSelfie(origin, playerSpace, ClickSpace(), out marks)) return false;
 
             playerFeet = origin;
             bool facesLeft = marks.ClickFeet.X > playerFeet.X;
@@ -57,8 +52,7 @@ namespace ArmadilloGame.UI
             return true;
         }
 
-        public void DrawPlayer(SpriteBatch batch, bool posing) =>
-            (posing ? playerPhoto : playerStand).Draw(batch, playerFeet);
+        public void DrawPlayerPose(SpriteBatch batch) => playerPhoto.Draw(batch, playerFeet);
 
         public void DrawEnemies(SpriteBatch batch)
         {

@@ -81,7 +81,8 @@ namespace ArmadilloGame.Core
             ['='] = ObjectKind.MovingPlatform,
             ['I'] = ObjectKind.Elevator,
             ['^'] = ObjectKind.Spring,
-            ['F'] = ObjectKind.Goal
+            ['F'] = ObjectKind.Goal,
+            ['z'] = ObjectKind.Camp
         };
 
         // Locked-door symbols -> destination room index. Chosen to avoid colliding with

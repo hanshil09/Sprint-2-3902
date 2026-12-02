@@ -28,6 +28,28 @@ namespace ArmadilloGame.UI
 
         public void ToggleHelp() => showHelp = !showHelp;
 
+        public void DrawGameOver(SpriteBatch spriteBatch, Viewport viewport, int respawnSeconds)
+        {
+            const int width = 680;
+            const int height = 280;
+            var panel = new Rectangle((viewport.Width - width) / 2, (viewport.Height - height) / 2, width, height);
+            DrawPanel(spriteBatch, panel);
+            int x = panel.Left + 30;
+            int y = panel.Top + 24;
+            DrawText(spriteBatch, "GAME OVER", x, y, HeadingColor, 1.5f);
+            if (respawnSeconds > 0)
+            {
+                DrawText(spriteBatch, $"Returning to camp in {respawnSeconds}s", x, y + 52, PowerColor, 0.92f);
+                DrawKeyLine(spriteBatch, "ENTER", "Return now", x, y + 112);
+            }
+            else
+            {
+                DrawText(spriteBatch, "No checkpoint was activated this run.", x, y + 52, TextColor, 0.75f);
+            }
+            DrawKeyLine(spriteBatch, "R", "Start a fresh run", x, y + 150);
+            DrawKeyLine(spriteBatch, "Q / ESC", "Quit", x, y + 188);
+        }
+
         public void DrawMenu(SpriteBatch spriteBatch, Viewport viewport, GameState screen, IPlayer player)
         {
             const int width = 1100;
@@ -67,7 +89,7 @@ namespace ArmadilloGame.UI
 
             y += gap;
             DrawSection(spriteBatch, "ITEMS & SYSTEM", x, ref y);
-            DrawKeyLine(spriteBatch, "C / V", "Use a stored medkit / shield", x, y); y += row;
+            DrawKeyLine(spriteBatch, "C / V   F", "Use medkit / shield; activate nearby camp", x, y); y += row;
             DrawKeyLine(spriteBatch, "TAB", "Map and weapon loadout", x, y); y += row;
             DrawKeyLine(spriteBatch, "`  (backtick)", "Toggle dev testing controls", x, y); y += row;
             DrawKeyLine(spriteBatch, "F1 / H   M   Q / ESC", "Help / mute / quit", x, y); y += row;
@@ -141,7 +163,6 @@ namespace ArmadilloGame.UI
         {
             return screen switch
             {
-                GameState.GameOver => "GAME OVER",
                 GameState.Victory => "MISSION COMPLETE",
                 _ => "Armadillo DEMO"
             };

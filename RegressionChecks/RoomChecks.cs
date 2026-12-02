@@ -31,8 +31,16 @@ internal static class RoomChecks
 
     private static void ValidateSpoke(LevelData data, string room, Action<string, bool> check)
     {
-        check(room + ": at least two enemy kinds",
-            data.Enemies.Count >= 2 && data.Enemies.Select(e => e.Kind).Distinct().Count() >= 2);
+        bool bossArena = data.Objects.Any(o => o.Kind == ObjectKind.Goal);
+        if (bossArena)
+        {
+            check(room + ": has its final boss", data.Enemies.Any(e => e.Kind == EnemyKind.Warlord));
+        }
+        else
+        {
+            check(room + ": at least two enemy kinds",
+                data.Enemies.Count >= 2 && data.Enemies.Select(e => e.Kind).Distinct().Count() >= 2);
+        }
         bool returnsToHub = data.Doors.Any(d => d.Kind.TargetRoomIndex == 0 || d.Kind.Direction == -1);
         check(room + ": returns to the hub", returnsToHub);
         if (HasElevatedExit(data))

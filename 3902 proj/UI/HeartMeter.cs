@@ -1,7 +1,9 @@
+
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using ArmadilloGame.Sprites;
+using ArmadilloGame.Rendering;
 
 namespace ArmadilloGame.UI;
 
@@ -42,7 +44,10 @@ internal static class HeartMeter
             : 0f;
 
         float filledHearts = fraction * heartCount;
-        Color highlightColor = Color.Lerp(fillColor, Color.White, HighlightBlend);
+        Color highlightColor = Color.Lerp(
+            fillColor,
+            Color.White,
+            HighlightBlend);
 
         for (int heart = 0; heart < heartCount; heart++)
         {
@@ -52,37 +57,32 @@ internal static class HeartMeter
             int top = (int)position.Y;
 
             float filledColumns =
-                MathHelper.Clamp(filledHearts - heart, 0f, 1f) * HeartWidth;
+                MathHelper.Clamp(filledHearts - heart, 0f, 1f)
+                * HeartWidth;
 
-            // Draw a single clean outline silhouette.
+            // Draw the heart outline.
+
+            PixelArtRenderer.Draw(
+                spriteBatch,
+                SpriteAtlas.Texture,
+                SpriteAtlas.WhitePixel,
+                Shape,
+                '1',
+                new Point(left - 1, top - 1),
+                PixelSize,
+                OutlineColor,
+                PixelSize + 2);
+
+
+            // Draw the empty heart and its health fill.
             for (int row = 0; row < HeartHeight; row++)
             {
                 for (int column = 0; column < HeartWidth; column++)
                 {
                     if (Shape[row][column] != '1')
+                    {
                         continue;
-
-                    Rectangle pixel = new Rectangle(
-                        left + column * PixelSize - 1,
-                        top + row * PixelSize - 1,
-                        PixelSize + 2,
-                        PixelSize + 2);
-
-                    spriteBatch.Draw(
-                        SpriteAtlas.Texture,
-                        pixel,
-                        SpriteAtlas.WhitePixel,
-                        OutlineColor);
-                }
-            }
-
-            // Draw the heart interior.
-            for (int row = 0; row < HeartHeight; row++)
-            {
-                for (int column = 0; column < HeartWidth; column++)
-                {
-                    if (Shape[row][column] != '1')
-                        continue;
+                    }
 
                     Rectangle pixel = new Rectangle(
                         left + column * PixelSize,
@@ -90,28 +90,33 @@ internal static class HeartMeter
                         PixelSize,
                         PixelSize);
 
-                    spriteBatch.Draw(
+                    PixelArtRenderer.DrawPixel(
+                        spriteBatch,
                         SpriteAtlas.Texture,
-                        pixel,
                         SpriteAtlas.WhitePixel,
+                        pixel,
                         EmptyColor);
 
                     int fillWidth = (int)MathF.Round(
-                        MathHelper.Clamp(filledColumns - column, 0f, 1f)
-                        * PixelSize);
+                        MathHelper.Clamp(
+                            filledColumns - column,
+                            0f,
+                            1f) * PixelSize);
 
                     if (fillWidth > 0)
                     {
                         pixel.Width = fillWidth;
 
-                        Color currentFill = row == 1 && column < filledColumns
-                            ? highlightColor
-                            : fillColor;
+                        Color currentFill = row == 1 &&
+                            column < filledColumns
+                                ? highlightColor
+                                : fillColor;
 
-                        spriteBatch.Draw(
+                        PixelArtRenderer.DrawPixel(
+                            spriteBatch,
                             SpriteAtlas.Texture,
-                            pixel,
                             SpriteAtlas.WhitePixel,
+                            pixel,
                             currentFill);
                     }
                 }
@@ -119,3 +124,4 @@ internal static class HeartMeter
         }
     }
 }
+    

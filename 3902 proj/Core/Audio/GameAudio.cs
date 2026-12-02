@@ -13,6 +13,7 @@ namespace ArmadilloGame.Core
         private SoundEffectInstance music;
         private SoundEffectInstance titleMusic;
         private SoundEffect shutter;
+        private SoundEffectInstance campCrackle;
         private float unmutedVolume;
 
         public bool IsMuted { get; private set; }
@@ -29,6 +30,8 @@ namespace ArmadilloGame.Core
             titleMusic = content.Load<SoundEffect>("Audio/Title").CreateInstance();
             titleMusic.IsLooped = true;
             titleMusic.Volume = 0.22f;
+            campCrackle = effects[GameSound.CampCrackle].CreateInstance();
+            campCrackle.IsLooped = true;
 
             // A short PCM WAV can be loaded directly without the audio content processor.
             using Stream shutterFile = TitleContainer.OpenStream(Path.Combine(content.RootDirectory, "Audio", "Shutter.wav"));
@@ -46,6 +49,18 @@ namespace ArmadilloGame.Core
         public void PlayShutter()
         {
             if (!IsMuted) shutter.Play(0.65f, 0f, 0f);
+        }
+
+        public void SetCampCrackleVolume(float volume)
+        {
+            if (volume <= 0f || IsMuted)
+            {
+                if (campCrackle.State != SoundState.Stopped) campCrackle.Stop();
+                return;
+            }
+
+            campCrackle.Volume = volume;
+            if (campCrackle.State != SoundState.Playing) campCrackle.Play();
         }
 
         public void StartTitleMusic()
@@ -85,6 +100,8 @@ namespace ArmadilloGame.Core
             titleMusic = null;
             shutter?.Dispose();
             shutter = null;
+            campCrackle?.Dispose();
+            campCrackle = null;
             if (IsMuted)
             {
                 ToggleMute();

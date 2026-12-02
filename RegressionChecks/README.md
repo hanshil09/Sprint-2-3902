@@ -66,3 +66,23 @@ across all rooms. These assertions are separate from the basic and extended tota
 ExtendedChecks.cs preserves the original full suite, including floor themes, physics, projectiles, mouse input, and bombs. These checks are not included in the basic total. Existing historical full-suite results do not describe the smaller default run.
 
 All modes stop at the first failure. For the presentation, replace one empty dot in a room with an enemy symbol to demonstrate the enemy-count failure, then restore the dot. Keep row widths unchanged. Parkour simulation is simplified and does not replace manual visual/combat playtesting.
+
+Eagle boss arena checks (boost, warned dives, ice resistance, fire, and beacon):
+
+```powershell
+dotnet run --project RegressionChecks -- --eagle
+```
+
+Staged boss fight, barrel warnings, crows, safe platform appearance, and real climbing movement:
+
+```powershell
+dotnet run --project RegressionChecks -- --boss-stages
+```
+
+Render the compiled boss sprites and arena phases (requires a graphics device):
+
+```powershell
+dotnet run --project RegressionChecks -- --arena-render
+```
+
+This writes `Documentation/BossArena-Preview.png` and exits. It does not replace manual playtesting.

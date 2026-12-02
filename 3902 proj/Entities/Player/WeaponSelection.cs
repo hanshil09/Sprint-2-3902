@@ -71,6 +71,11 @@ internal sealed class WeaponSelection
 
     // Records the fire button phase for this frame; acted on in Update.
     public void SetFirePhase(FirePhase phase) => pendingPhase = phase;
+    public void CancelFire()
+    {
+        SelectedBehavior.Reset();
+        pendingPhase = FirePhase.Up;
+    }
 
     // Advances the equipped weapon's fire behavior with the latest phase, then clears edge phases so
     // a press or release only registers once.

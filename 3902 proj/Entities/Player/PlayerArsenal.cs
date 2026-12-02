@@ -74,7 +74,7 @@ namespace ArmadilloGame.Entities
         // toward the aim and travels in a straight line; recoil pushes opposite the shot.
         public void FirePistol()
         {
-            player.PlaySound(GameSound.Shoot);
+            player.PlaySound(GameSound.PistolFire);
 
             Vector2 aim = player.AimDirection;
             ISprite shot = ProjectileSpriteFactory.Instance.CreateShotSprite(aim.X < 0f);
@@ -89,7 +89,7 @@ namespace ArmadilloGame.Entities
         // as the pellets diverge. Short range, and recoil shoves the player opposite the shot.
         public void FireShotgunSpread()
         {
-            player.PlaySound(GameSound.Explosion);
+            player.PlaySound(GameSound.ShotgunFire);
 
             Vector2 aim = player.AimDirection;
             float baseAngle = MathF.Atan2(aim.Y, aim.X);
@@ -117,7 +117,7 @@ namespace ArmadilloGame.Entities
                 : MuzzlePosition(shot);
             Vector2 velocity = aimUp ? new Vector2(0, -ShotSpeed) : Forward(ShotSpeed);
             projectiles.Add(new ShotgunProjectile(position, velocity, shot));
-            player.PlaySound(GameSound.Explosion);
+            player.PlaySound(GameSound.ShotgunFire);
         }
 
         public void FireOrb(bool angled = false)
@@ -163,7 +163,7 @@ namespace ArmadilloGame.Entities
             }
             Vector2 direction = PlayerAim.SnapToOctant(player.AimDirection);
             ISprite sprite = ProjectileSpriteFactory.Instance.CreateBoomerangSprite();
-            player.PlaySound(GameSound.Shoot);
+            player.PlaySound(GameSound.BoomerangThrow);
             activeBoomerang = new BoomerangProjectile(AimedMuzzlePosition(sprite, direction), direction,
                 () => player.Center, sprite);
             projectiles.Add(activeBoomerang);
@@ -182,12 +182,12 @@ namespace ArmadilloGame.Entities
         public void ThrowMolotov(float charge)
         {
             ISprite sprite = ProjectileSpriteFactory.Instance.CreateBombSprite();
-            player.PlaySound(GameSound.Shoot);
+            player.PlaySound(GameSound.MolotovThrow);
             Vector2 aim = player.AimDirection;
             float speed = WeaponTuning.MolotovSpeed(charge);
             Vector2 launch = aim * speed;
             projectiles.Add(new MolotovProjectile(AimedMuzzlePosition(sprite, aim), launch, sprite,
-                blocks, player.Gravity, collisionManager, () => player.PlaySound(GameSound.Explosion)));
+                blocks, player.Gravity, collisionManager, () => player.PlaySound(GameSound.MolotovBurst)));
         }
 
         private float Direction => player.FacingLeft ? -1f : 1f;

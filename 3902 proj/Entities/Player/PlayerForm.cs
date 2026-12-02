@@ -67,6 +67,11 @@ internal sealed class PlayerForm
     public void Shoot(bool angled) => state.Shoot(angled);
     public void UseItem(int itemNumber, bool angled = false) => state.UseItem(itemNumber, angled);
     public void RefreshSprite() => sprite = state.CreateSprite();
+    public void Reset()
+    {
+        state = new RobotState(player);
+        RefreshSprite();
+    }
 
     public void Update(GameTime gameTime)
     {
