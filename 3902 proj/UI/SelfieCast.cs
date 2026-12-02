@@ -23,6 +23,7 @@ namespace ArmadilloGame.UI
         private SelfiePose playerStand;
         private SelfiePose playerPhoto;
         private SelfieMarks marks;
+        private Point playerFeet;
 
         public SelfieCast(SelfieSpriteFactory sprites)
         {
@@ -43,7 +44,8 @@ namespace ArmadilloGame.UI
             SelfieStage stage = new SelfieStage(room.Level.Blocks, view);
             if (!stage.TryFind(origin, playerSpace, ClickSpace(), out marks)) return false;
 
-            bool facesLeft = marks.ClickFeet.X > marks.PlayerFeet.X;
+            playerFeet = origin;
+            bool facesLeft = marks.ClickFeet.X > playerFeet.X;
             playerPhoto = sprites.CreatePlayer(player.IsInBallForm, facesLeft);
             foreach (ClickPose pose in Enum.GetValues<ClickPose>())
             {
@@ -56,7 +58,7 @@ namespace ArmadilloGame.UI
         }
 
         public void DrawPlayer(SpriteBatch batch, bool posing) =>
-            (posing ? playerPhoto : playerStand).Draw(batch, marks.PlayerFeet);
+            (posing ? playerPhoto : playerStand).Draw(batch, playerFeet);
 
         public void DrawEnemies(SpriteBatch batch)
         {

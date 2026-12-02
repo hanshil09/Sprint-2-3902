@@ -12,6 +12,12 @@ if (args.Contains("--selfie"))
     return;
 }
 
+if (args.Contains("--door-interactions"))
+{
+    DoorInteractionChecks.Run();
+    return;
+}
+
 if (args.Contains("--audio"))
 {
     AudioChecks.Run();
