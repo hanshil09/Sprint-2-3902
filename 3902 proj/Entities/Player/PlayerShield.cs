@@ -10,6 +10,7 @@ internal sealed class PlayerShield
     public bool IsActive => remainingMilliseconds > 0;
 
     public void Start() => remainingMilliseconds = DurationMilliseconds;
+    public void Clear() => remainingMilliseconds = 0;
 
     public void Update(TimeSpan elapsed)
     {

@@ -26,6 +26,12 @@ internal sealed class IceProjectile : EnergyProjectile
             return;
         }
 
+        if (enemy is ArenaCrow crow)
+        {
+            crow.Freeze();
+            Deactivate();
+            return;
+        }
         base.HitEnemy(enemy);
     }
 }

@@ -13,8 +13,13 @@ internal sealed class EnemyFreeze
     private static readonly Color Tint = new Color(76, 180, 255, 90);
 
     private double remainingSeconds;
+    private double durationSeconds = DurationSeconds;
 
-    public void Start() => remainingSeconds = DurationSeconds;
+    public void Start(double seconds = DurationSeconds)
+    {
+        durationSeconds = seconds;
+        remainingSeconds = seconds;
+    }
 
     public bool Update(GameTime gameTime)
     {
@@ -29,7 +34,7 @@ internal sealed class EnemyFreeze
             return;
         }
 
-        int width = (int)(bounds.Width * remainingSeconds / DurationSeconds);
+        int width = (int)(bounds.Width * remainingSeconds / durationSeconds);
         Rectangle bar = new Rectangle(bounds.X, bounds.Y - BarGap - BarHeight, width, BarHeight);
         batch.Draw(SpriteAtlas.Texture, bounds, SpriteAtlas.WhitePixel, Tint);
         batch.Draw(SpriteAtlas.Texture, bar, SpriteAtlas.WhitePixel, Color.LightSkyBlue);

@@ -34,6 +34,20 @@
 /processorParam:Version=3.8.5.1
 /build:Audio/Defeat.wav
 
+#begin Audio/DoorLocked.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/DoorLocked.wav
+
+#begin Audio/DoorUnlock.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/DoorUnlock.wav
+
 #begin Audio/Explosion.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -62,6 +76,13 @@
 /processorParam:Version=3.8.5.1
 /build:Audio/Jump.wav
 
+#begin Audio/KeyPickup.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/KeyPickup.wav
+
 #begin Audio/Pickup.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -76,6 +97,13 @@
 /processorParam:Version=3.8.5.1
 /build:Audio/Shoot.wav
 
+#begin Audio/Title.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/Title.wav
+
 #begin Audio/Transform.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -89,6 +117,69 @@
 /processorParam:Quality=Best
 /processorParam:Version=3.8.5.1
 /build:Audio/Victory.wav
+
+#begin Audio/BoomerangThrow.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/BoomerangThrow.wav
+
+#begin Audio/CampIgnite.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/CampIgnite.wav
+
+#begin Audio/CampSaved.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/CampSaved.wav
+
+#begin Audio/CampCrackle.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/CampCrackle.wav
+
+#begin Audio/EmptyTrigger.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/EmptyTrigger.wav
+
+#begin Audio/MolotovBurst.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/MolotovBurst.wav
+
+#begin Audio/MolotovThrow.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/MolotovThrow.wav
+
+#begin Audio/PistolFire.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/PistolFire.wav
+
+#begin Audio/ShotgunFire.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:Audio/ShotgunFire.wav
 
 #begin Fonts/Controls-Large.spritefont
 /importer:FontDescriptionImporter
@@ -236,6 +327,58 @@
 /processorParam:Version=3.8.5.1
 /build:Sprites/explosionSprites.png
 
+#begin Sprites/extraEnemies/eagle.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:Sprites/extraEnemies/eagle.png
+
+#begin Sprites/extraEnemies/evilPlant.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:Sprites/extraEnemies/evilPlant.png
+
+#begin Sprites/extraEnemies/mushroom.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:Sprites/extraEnemies/mushroom.png
+
+#begin Sprites/extraEnemies/slug.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:Sprites/extraEnemies/slug.png
+
 #begin Sprites/fireballDirectional.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -274,6 +417,19 @@
 /processorParam:TextureFormat=Color
 /processorParam:Version=3.8.5.1
 /build:Sprites/key.png
+
+#begin Sprites/newFinalBossDemo.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/processorParam:Version=3.8.5.1
+/build:Sprites/newFinalBossDemo.png
 
 #begin Sprites/Selfie/photographer-bot.png
 /importer:TextureImporter
@@ -379,3 +535,14 @@
 /processorParam:Version=3.8.5.1
 /build:Sprites/transformer-platformer-spritesheet.png
 
+
+#begin Sprites/eagle-boss-atlas.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Sprites/eagle-boss-atlas.png

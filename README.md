@@ -1,6 +1,10 @@
 # Sprint 4 — Armadillo Platformer
 
-Start in Command Hub, collect keys to unlock rooms, and defeat the Warlord.
+Title music: [“Bama Country” by Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100359), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Converted from MP3 to mono WAV for the game.
+
+Key and door sound effects: [SpritePilot](https://spritepilot.com/free-game-assets/sound-effects), CC0.
+
+Start in Command Hub, collect keys to unlock rooms, and defeat the eagle boss.
 Touch the final beacon to win.
 
 ## Run the game
@@ -17,11 +21,14 @@ dotnet run --project "3902 proj/3902 proj.csproj"
 |---|---|
 | Enter | Start |
 | A / D or Left / Right | Move |
-| W / Up / J | Jump |
-| Space | Switch forms |
-| Tab | Pause, preview rooms, and select a fireball |
-| X / Shift + X | Fire / aim a compatible shot upward |
-| 2 / 3 / 4 / 7 | Bomb / med kit / shield / boomerang |
+| W / Up / Space | Jump |
+| Shift | Switch forms |
+| Tab | Pause, preview rooms, and select a weapon |
+| Mouse / Left click | Aim / fire the equipped weapon |
+| Right click | Next room (testing shortcut) |
+| 1 / 2 / 3 / 4 | Equip boomerang / pistol / shotgun / molotov |
+| C / V | Use med kit / shield |
+| J (boss room) | Air boost once per jump; land to recharge |
 | F1 / H | Show all controls |
 | M / R / Q | Mute / reset / quit |
 
@@ -46,3 +53,14 @@ The team also playtested the game manually.
 ## Sprint 5 planning
 
 The current rooms have simple layouts. In Sprint 5, we plan to build more complex rooms and update combat, enemies, inventory, the HUD and menus, and Wild West audio.
+
+## Eagle boss arena
+
+Dodge the eagle's dives, marked falling barrels, and three crow helpers.
+At half health, the eagle disappears and wooden ledges appear upward.
+Use **J** for a short boost; land to recharge. Climb to the top for the final
+fight, then touch the upper beacon. The fire below is lethal. Ice briefly
+freezes the boss and can freeze the crows.
+
+[Boss arena preview](Documentation/BossArena-Preview.png) |
+[Code quality changes](Documentation/CodeQuality/Sprint5-CodeQuality.md)

@@ -7,8 +7,9 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.Entities;
 
-internal class Player : IPlayer
+internal partial class Player : IPlayer
 {
+
     public const float FootInset = 16f;
 
     private readonly CollisionManager collisionManager;
@@ -62,21 +63,6 @@ internal class Player : IPlayer
 
     // Unit vector toward the aim point (the mouse) in world space, refreshed each frame.
     public Vector2 AimDirection => aim.Direction;
-
-    // Sets the aim from a world-space target point relative to the player's center,
-    // and turns the player to face the aim's horizontal direction.
-    public void SetAimTarget(Vector2 worldTarget)
-    {
-        aim.SetTarget(Center, worldTarget);
-        if (!IsInBallForm)
-        {
-            Direction facing = aim.Direction.X < 0f ? Direction.Left : Direction.Right;
-            if (movement.FaceToward(facing))
-            {
-                form.RefreshSprite();
-            }
-        }
-    }
 
     public PlayerArsenal Arsenal { get; }
 

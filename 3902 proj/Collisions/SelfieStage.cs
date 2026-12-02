@@ -10,14 +10,13 @@ namespace ArmadilloGame.Collisions
     // Finds a clear, supported stretch for the visual actors without moving any game object.
     internal sealed class SelfieStage
     {
-        private const int SearchStep = 8;
         private const int ClickSpacing = 65;
         private const int PreferredRunDistance = 224;
         private const int MinimumRunDistance = 56;
+        private const int MinimumSelfieRunDistance = 32;
         private const int RunDistanceStep = 24;
         private readonly List<Rectangle> solid = new();
         private readonly List<Rectangle> obstacles = new();
-        private readonly HashSet<int> floorRows = new();
         private readonly Rectangle viewport;
 
         public SelfieStage(IReadOnlyList<IBlock> blocks, Rectangle viewport)
@@ -29,31 +28,19 @@ namespace ArmadilloGame.Collisions
                 if (!block.IsSolid) continue;
 
                 solid.Add(block.Bounds);
-                if (block.Bounds.Top > viewport.Top && block.Bounds.Top <= viewport.Bottom)
-                {
-                    floorRows.Add(block.Bounds.Top);
-                }
             }
             solid.Sort((first, second) => first.Left.CompareTo(second.Left));
         }
 
-        public bool TryFind(Point origin, Rectangle playerSpace, Rectangle clickSpace, out SelfieMarks marks)
+        public bool TryFindForSelfie(Point feet, Rectangle playerSpace, Rectangle clickSpace, out SelfieMarks marks)
         {
             marks = default;
-            float bestDistance = float.PositiveInfinity;
-            foreach (Point feet in CandidateFeet(origin.X))
-            {
-                float distance = Vector2.DistanceSquared(feet.ToVector2(), origin.ToVector2());
-                if (distance >= bestDistance || !IsClearAndSupported(At(playerSpace, feet))) continue;
+            if (!IsClear(At(playerSpace, feet)) ||
+                !solid.Exists(block => block.Top == feet.Y && block.Left <= feet.X && feet.X < block.Right))
+                return false;
 
-                int preferredSide = feet.X < viewport.Center.X ? 1 : -1;
-                if (TryRunway(feet, clickSpace, preferredSide, out SelfieMarks candidate))
-                {
-                    marks = candidate;
-                    bestDistance = distance;
-                }
-            }
-            return !float.IsPositiveInfinity(bestDistance);
+            int preferredSide = feet.X < viewport.Center.X ? 1 : -1;
+            return TryRunway(feet, clickSpace, preferredSide, out marks, ClickSpacing, MinimumSelfieRunDistance);
         }
 
         // Delivery must stay beside the player, rather than moving the player to a different platform.
@@ -67,27 +54,15 @@ namespace ArmadilloGame.Collisions
         }
 
         private bool TryRunway(Point feet, Rectangle space, int preferredSide, out SelfieMarks marks,
-            int spacing = ClickSpacing)
+            int spacing, int minimumDistance = MinimumRunDistance)
         {
-            for (int distance = PreferredRunDistance; distance >= MinimumRunDistance; distance -= RunDistanceStep)
+            for (int distance = PreferredRunDistance; distance >= minimumDistance; distance -= RunDistanceStep)
             {
                 if (TryWalkway(feet, space, preferredSide, distance, spacing, out marks)
                     || TryWalkway(feet, space, -preferredSide, distance, spacing, out marks)) return true;
             }
             marks = default;
             return false;
-        }
-
-        private IEnumerable<Point> CandidateFeet(int preferredX)
-        {
-            foreach (int y in floorRows)
-            {
-                yield return new Point(preferredX, y);
-                for (int x = viewport.Left; x < viewport.Right; x += SearchStep)
-                {
-                    yield return new Point(x, y);
-                }
-            }
         }
 
         private bool TryWalkway(Point feet, Rectangle clickSpace, int side, int distance, int spacing, out SelfieMarks marks)
@@ -101,7 +76,7 @@ namespace ArmadilloGame.Collisions
 
         private bool IsClearAndSupported(Rectangle area)
         {
-            if (!viewport.Contains(area) || obstacles.Exists(area.Intersects)) return false;
+            if (!IsClear(area)) return false;
 
             int supportedTo = area.Left;
             foreach (Rectangle block in solid)
@@ -112,6 +87,8 @@ namespace ArmadilloGame.Collisions
             }
             return false;
         }
+
+        private bool IsClear(Rectangle area) => viewport.Contains(area) && !obstacles.Exists(area.Intersects);
 
         private static Rectangle At(Rectangle area, Point feet)
         {
