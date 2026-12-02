@@ -46,7 +46,7 @@ namespace ArmadilloGame.Entities
 
         public bool TryBreakFromRoll()
         {
-            if (Kind != BlockKind.ReinforcedCrate || IsDestroyed)
+            if (Kind is not (BlockKind.ReinforcedCrate or BlockKind.MorphBallCrate) || IsDestroyed)
             {
                 return false;
             }

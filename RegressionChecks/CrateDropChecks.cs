@@ -114,6 +114,17 @@ internal static class CrateDropChecks
         blockedPlayer.Update(Step(0.25));
         Check("closer solid block shields the reinforced crate", crate.IsSolid
             && blockedPlayer.Position.X + blockedPlayer.Width == wall.Bounds.Left);
+
+        level = new Level(LevelParser.Parse(new[] { "[tiles]", "....P.Q", "GGGGGGG" }).Data);
+        crate = level.Blocks.OfType<SupplyCrate>().Single();
+        player = new Player(Vector2.Zero, level.Blocks, new ProjectileManager());
+        player.Transform();
+        player.Position = new Vector2(crate.Bounds.Left - player.Width, crate.Bounds.Bottom - player.Height);
+        player.Move(Direction.Right);
+        player.Update(Step(1.0 / 60));
+        Check("rolling into a red crate opens it and releases one bomb pack",
+            crate.IsDestroyed && crate.TryReleaseItem(out ItemKind drop) && drop == ItemKind.BombPack
+            && !crate.TryReleaseItem(out _));
     }
 
     private static void CheckReinforcedLayout()
