@@ -4,7 +4,7 @@ using ArmadilloGame.Core;
 
 namespace ArmadilloGame.Interfaces
 {
-    internal interface IPlayer : IGameObject
+    internal interface IPlayer : IGameObject, IPlayerHudInfo
     {
         int Width { get; }
 
@@ -25,16 +25,7 @@ namespace ArmadilloGame.Interfaces
         // Current fall gravity, used by thrown-weapon arcs.
         float Gravity { get; }
 
-        int Health { get; }
-
-        int MaxHealth { get; }
-
-
-
-
-
         PlayerInventoryView Inventory { get; }
-        int KeyCount { get; }
         bool IsShieldActive { get; }
 
         // True while a power-up makes the player immune to damage; contact then damages enemies instead.
@@ -69,7 +60,6 @@ namespace ArmadilloGame.Interfaces
         bool FireShotgun(bool aimUp = false);
 
         // Weapon loadout: unlock state, ammo, and firing the selected weapon.
-        bool IsWeaponUnlocked(WeaponKind kind);
         int WeaponAmmo(WeaponKind kind);
         bool WeaponHasUnlimitedAmmo(WeaponKind kind);
         void UnlockWeapon(WeaponKind kind);

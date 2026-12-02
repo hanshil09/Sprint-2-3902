@@ -428,9 +428,21 @@ namespace ArmadilloGame
                 MenuColor,
                 GameplayColor);
 
+
             gameplayState = new GameplayState(
-                UpdateActiveGameplay,
-                DrawActiveGameplay);
+                gameTime => gameplayFilmGrain.Update(gameTime),
+                () => shotgun.SetAim(Keyboard.GetState()),
+                () => shotgun.Active,
+                gameTime => shotgun.Update(gameTime),
+                () => selfieShortcut.Update(),
+                () => State == GameState.Gameplay,
+                UpdateGameplayFrame,
+                spriteBatch,
+                () => roomManager.ActiveRoom,
+                room => DrawGameplayWorld(room),
+                batch => barrelStorm.DrawOverlay(batch),
+                DrawHud);
+
 
             showcase = new ObjectShowcase();
 
@@ -559,13 +571,7 @@ namespace ArmadilloGame
 
         private void DrawActiveGameplay()
         {
-            Room room = roomManager.ActiveRoom;
-            DrawGameplayWorld(room);
-
-            spriteBatch.Begin(samplerState: SamplerState.PointClamp);
-            barrelStorm.DrawOverlay(spriteBatch);
-            DrawHud(room);
-            spriteBatch.End();
+            gameplayState.Draw(spriteBatch);
         }
 
         private void DrawGameplayWorld(Room room, Action<SpriteBatch> drawEnemies = null,
@@ -782,24 +788,7 @@ namespace ArmadilloGame
 
         public bool IsDevMode => devMode;
 
-        private void UpdateActiveGameplay(GameTime gameTime)
-        {
-            gameplayFilmGrain.Update(gameTime);
-            shotgun.SetAim(Keyboard.GetState());
-
-            if (shotgun.Active)
-            {
-                shotgun.Update(gameTime);
-                return;
-            }
-
-            selfieShortcut.Update();
-
-            if (State == GameState.Gameplay)
-            {
-                UpdateGameplayFrame(gameTime);
-            }
-        }
+     
 
         private void UpdateGameplay(GameTime gameTime)
         {
