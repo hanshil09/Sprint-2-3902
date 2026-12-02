@@ -2,6 +2,7 @@
 using ArmadilloGame.Entities;
 using ArmadilloGame.Interfaces;
 using ArmadilloGame.Sprites;
+using ArmadilloGame.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
@@ -70,8 +71,8 @@ internal sealed class PlayerHud
     private static readonly string[] KeyIcon =
     {
         ".XXXX......",
-        "XX....XXXXXX",
-        "XX....XXXXXX",
+        "XX...XXXXXX",
+        "XX...XXXXXX",
         ".XXXX......"
     };
 
@@ -239,24 +240,17 @@ internal sealed class PlayerHud
         Point position,
         Color color)
     {
-        const int pixelSize = 2;
 
-        for (int row = 0; row < KeyIcon.Length; row++)
-        {
-            for (int column = 0; column < KeyIcon[row].Length; column++)
-            {
-                if (KeyIcon[row][column] != 'X')
-                    continue;
+        PixelArtRenderer.Draw(
+            spriteBatch,
+            SpriteAtlas.Texture,
+            SpriteAtlas.WhitePixel,
+            KeyIcon,
+            'X',
+            position,
+            2,
+            color);
 
-                Rectangle pixel = new Rectangle(
-                    position.X + column * pixelSize,
-                    position.Y + row * pixelSize,
-                    pixelSize,
-                    pixelSize);
-
-                Fill(spriteBatch, pixel, color);
-            }
-        }
     }
 
     private static void DrawPanel(
