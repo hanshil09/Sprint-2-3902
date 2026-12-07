@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ArmadilloGame.Interfaces;
+using ArmadilloGame.Core;
 
 namespace ArmadilloGame.Sprites;
 
@@ -9,14 +10,14 @@ internal sealed class EagleSprite : ISprite
     private readonly ISprite sprite;
     private readonly ISprite flipped;
     public bool FacingLeft { get; set; }
-    public EagleSprite(Color tint, int size, bool warning)
+    public EagleSprite(Color tint, int size, BossPose pose)
     {
-        if (warning)
+        if (pose == BossPose.Attack)
         {
             tint = Color.Gold;
         }
-        sprite = ArenaSpriteAtlas.Eagle(size, tint, SpriteEffects.None);
-        flipped = ArenaSpriteAtlas.Eagle(size, tint, SpriteEffects.FlipHorizontally);
+        sprite = ExtraEnemySprites.Boss(size, tint, SpriteEffects.None, pose == BossPose.Dive);
+        flipped = ExtraEnemySprites.Boss(size, tint, SpriteEffects.FlipHorizontally, pose == BossPose.Dive);
     }
     public int Width => sprite.Width;
     public int Height => sprite.Height;

@@ -21,7 +21,8 @@ internal sealed class ArenaRenderCheck : Game
         graphics = new GraphicsDeviceManager(this);
         graphics.PreferredBackBufferWidth = 960;
         graphics.PreferredBackBufferHeight = 540;
-        Content.RootDirectory = Path.GetFullPath("3902 proj/bin/Debug/net9.0/Content");
+        string output = Path.GetRelativePath(Path.GetFullPath("RegressionChecks"), AppContext.BaseDirectory);
+        Content.RootDirectory = Path.GetFullPath(Path.Combine("3902 proj", output, "Content"));
     }
     protected override void LoadContent()
     {
@@ -57,7 +58,7 @@ internal sealed class ArenaRenderCheck : Game
         Advance(8.6);
         Snapshot(0, 0, 0, "BARREL PHASE");
         Advance(4.9);
-        Snapshot(960, 0, 0, "CROW HELPERS");
+        Snapshot(960, 0, 0, "SMALL EAGLE HELPERS");
         boss.TakeDamage(15);
         Advance(10);
         player.Position = new Vector2(480, -100);

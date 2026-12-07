@@ -24,14 +24,14 @@ internal static class BossHazardChecks
         rain.Clear();
         BossStageFixture.Check("clearing wave removes warnings and deactivates barrels", rain.WarningCount == 0
             && shots.Projectiles.All(p => !p.IsActive));
-        var crow = new ArenaCrow(new Vector2(100, 100), target, Array.Empty<IBlock>());
-        BossStageFixture.Check("crow arrival has a harmless warning", crow.Bounds.IsEmpty);
+        var crow = new EagleHelper(new Vector2(100, 100), target, Array.Empty<IBlock>());
+        BossStageFixture.Check("eagle helper arrival has a harmless warning", crow.Bounds.IsEmpty);
         crow.Update(Step(0.9));
         var position = crow.Position;
         var ice = new IceProjectile(Vector2.Zero, Vector2.UnitX, false, false, new BossTestSprite(8));
         ice.HitEnemy(crow);
         crow.Update(Step(1));
-        BossStageFixture.Check("ice can freeze crow helpers", crow.Position == position && !ice.IsActive);
+        BossStageFixture.Check("ice can freeze eagle helpers", crow.Position == position && !ice.IsActive);
         crow.TakeDamage(2);
         BossStageFixture.Check("helper can be defeated by normal damage", crow.IsDestroyed && crow.Bounds.IsEmpty);
         var f = new BossStageFixture();

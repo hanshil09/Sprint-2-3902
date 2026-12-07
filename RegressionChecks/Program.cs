@@ -1,5 +1,11 @@
 using ArmadilloGame.Core;
 
+if (args.Contains("--boss-enemies"))
+{
+    BossEnemyChecks.Run();
+    return;
+}
+
 if (args.Contains("--merge"))
 {
     MergeCompatibilityChecks.Run();

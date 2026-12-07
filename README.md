@@ -56,11 +56,12 @@ The current rooms have simple layouts. In Sprint 5, we plan to build more comple
 
 ## Eagle boss arena
 
-Dodge the eagle's dives, marked falling barrels, and three crow helpers.
+Dodge the eagle's dives, marked falling barrels, and three small eagle helpers.
 At half health, the eagle disappears and wooden ledges appear upward.
 Use **J** for a short boost; land to recharge. Climb to the top for the final
-fight, then touch the upper beacon. The fire below is lethal. Ice briefly
-freezes the boss and can freeze the crows.
+fight, then touch the upper beacon. A hopping mushroom, shooting plant, and
+slow slug also guard the lower ledges. The fire below is lethal. Ice briefly
+freezes the boss and can freeze the small eagles.
 
 [Boss arena preview](Documentation/BossArena-Preview.png) |
 [Code quality changes](Documentation/CodeQuality/Sprint5-CodeQuality.md)

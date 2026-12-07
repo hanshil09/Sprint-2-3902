@@ -86,3 +86,9 @@ dotnet run --project RegressionChecks -- --arena-render
 ```
 
 This writes `Documentation/BossArena-Preview.png` and exits. It does not replace manual playtesting.
+
+New boss artwork and ground enemies (placement, movement, shooting, freeze, and cleanup):
+
+```powershell
+dotnet run --project RegressionChecks -- --boss-enemies
+```

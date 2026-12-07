@@ -54,6 +54,12 @@ namespace ArmadilloGame.Core
             int health = EnemyHealth(kind, tier);
             switch (kind)
             {
+                case EnemyKind.Mushroom:
+                    return new EnemyConfiguration(kind, new EnemyStats(20, 40, 200, 80, 1.6), new LeapBehavior(), health);
+                case EnemyKind.EvilPlant:
+                    return new EnemyConfiguration(kind, new EnemyStats(0, 0, 280, 0, 2.5), new GuardBehavior(false), health);
+                case EnemyKind.Slug:
+                    return new EnemyConfiguration(kind, new EnemyStats(24, 32, 120, 24, 2), new SlugBehavior(), health);
                 case EnemyKind.Flyer:
                     return new EnemyConfiguration(kind, new EnemyStats(60f, 110f, 280f, 330f, 2.5), new SwoopBehavior(), health);
                 case EnemyKind.Crawler:

@@ -8,20 +8,20 @@ using ArmadilloGame.Sprites;
 
 namespace ArmadilloGame.Entities;
 
-internal sealed class ArenaCrow : IEnemy
+internal sealed class EagleHelper : IEnemy
 {
     private const float Speed = 125;
     private const double LifetimeSeconds = 9;
     private const double ArrivalWarningSeconds = 0.8;
     private readonly IPlayer target;
     private readonly IReadOnlyList<IBlock> blocks;
-    private readonly ISprite sprite = ArenaSpriteAtlas.Crow();
-    private readonly ISprite flipped = ArenaSpriteAtlas.Crow(SpriteEffects.FlipHorizontally);
+    private readonly ISprite sprite = ExtraEnemySprites.HelperEagle(SpriteEffects.None);
+    private readonly ISprite flipped = ExtraEnemySprites.HelperEagle(SpriteEffects.FlipHorizontally);
     private readonly EnemyFreeze freeze = new EnemyFreeze();
     private int health = 2;
     private double elapsed;
 
-    public ArenaCrow(Vector2 position, IPlayer target, IReadOnlyList<IBlock> blocks)
+    public EagleHelper(Vector2 position, IPlayer target, IReadOnlyList<IBlock> blocks)
     {
         Position = position;
         this.target = target;

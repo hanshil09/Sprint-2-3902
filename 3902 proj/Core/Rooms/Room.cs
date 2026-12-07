@@ -39,7 +39,7 @@ internal sealed class Room
             {
                 return "The beacon is online! Touch it to complete the mission.";
             }
-            return "Defeat the eagle. J: air boost (recharges on landing). Dodge barrels and crows, then climb!";
+            return "Defeat the eagle. J: air boost (recharges on landing). Dodge barrels and small eagles, then climb!";
         }
     }
     public void Update(GameTime time)

@@ -9,6 +9,9 @@ namespace ArmadilloGame.Core
         Waver,
         Sentry,
         Sentinel,
-        Warlord
+        Warlord,
+        Mushroom,
+        EvilPlant,
+        Slug
     }
 }

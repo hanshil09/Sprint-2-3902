@@ -4,7 +4,7 @@ internal enum EncounterStage
 {
     Diving,
     Barrels,
-    Crows,
+    Helpers,
     Ascending,
     Final,
     Complete

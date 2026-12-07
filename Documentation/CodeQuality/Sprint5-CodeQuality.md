@@ -40,7 +40,7 @@ All new or modified C# files for this change stay at or below 120 lines, includi
 
 ## Staged eagle fight and approved sprite artwork
 
-The fight now has separate dive, barrel, crow, climb, and final stages. The first barrel and crow stages happen before the climb can start. At half health, the boss hides and cannot take damage while the player climbs. Each ledge flashes before becoming solid, checks that the player is clear, and stays available afterward. Reaching the summit brings the boss back for the final half of its health. Winning clears the remaining attacks, extinguishes the floor, and opens the upper beacon.
+The fight now has separate dive, barrel, crow, climb, and final stages. Barrel and helper waves run while the boss remains above half health. Reaching half health immediately starts the climb, even during an attack or freeze. At half health, the boss hides and cannot take damage while the player climbs. Each ledge flashes before becoming solid, checks that the player is clear, and stays available afterward. Reaching the summit brings the boss back for the final half of its health. Winning clears the remaining attacks, extinguishes the floor, and opens the upper beacon.
 
 | File or folder | Simple explanation and code quality benefit |
 |---|---|
@@ -75,3 +75,27 @@ The fight now has separate dive, barrel, crow, climb, and final stages. The firs
 - Kept the optional enemy-pose drawing callback and `DrawEnemies` method so selfie scenes still work with the boss room renderer.
 - Combined checkpoint return (Enter or the three-second countdown) with R resetting to a start menu where Enter works. Menu drawing lives in `MenuState.Drawing.cs` so the changed menu files stay under 120 lines.
 - Kept all incoming checkpoint checks and the boss/restart checks. `RegressionChecks/MergeCompatibilityChecks.cs` also checks menu checkpoint timing, cancelling that timer with R, and the safe boss-room camp placement.
+
+## Use the team's new boss and extra enemy sprites
+
+| File | Change and why it helps |
+|---|---|
+| `3902 proj/Sprites/ExtraEnemySprites.cs` | Loads `newFinalBossDemo.png` and the eagle, mushroom, evilPlant, and slug sheets from `Content/Sprites/extraEnemies`. All frame sizes stay in one place so artwork is easy to change. The boss uses flight and folded-wing dive frames. |
+| `3902 proj/Sprites/EagleSprite.cs`, `BossConfiguration.cs`, `BossPose.cs`, and `EagleSwoopState.cs` | Connect the new boss frames to the existing fight and dive states. Movement and attack rules still use the existing code. |
+| `3902 proj/Content/Content.mgcb` | Uses the boss sheet's purple color as the transparent key, keeping its frame borders out of the game. Original PNGs are unchanged. |
+| `3902 proj/Entities/Enemies/BossArena/EagleHelper.cs` and `3902 proj/Core/Rooms/BossArena/EagleFlock.cs` | Replaces the crow artwork with the smaller eagle sprites and renames the classes to match. Existing pursuit, warnings, freezing, and the limit of three helpers are reused. |
+| `3902 proj/Core/Rooms/BossArena/ArenaResidents.cs` | Places one mushroom, one plant, and one slug on supported lower ledges in the boss room. They are cleared after the boss dies and do not respawn after saved boss defeat. Other rooms do not gain these enemies. |
+| `3902 proj/Core/EntityFactory.cs`, `Core/Enemies/EnemyKind.cs`, and `Factories/EnemySpriteFactory.cs` | Registers the three enemies through the existing enemy configuration and sprite factories. Existing enemy kind values are preserved. |
+| `3902 proj/Behaviors/SlugBehavior.cs` | Reuses ledge-aware ground patrol and gravity. Mushroom movement reuses LeapBehavior, while plant shooting reuses GuardBehavior. This avoids duplicating health, damage, freeze, or collision code. |
+| `3902 proj/Core/Rooms/RoomFactory.cs` and `BurningArena.cs` | Attaches the extra residents only to this boss arena and clears them on victory. |
+| `RegressionChecks/BossEnemyChecks.cs` | Checks safe placement, plant shooting, slug ledge patrol, mushroom hopping, freezing, victory cleanup, and unchanged room scope. |
+
+Changed/new C# files stay within 120 lines. No commit or push was made. Restart the running game to load the new code and artwork.
+
+Validation for the team's sprite update: the separate build and real sprite render passed. All 10 new enemy checks passed, along with the staged-boss, boost, restart, checkpoint, and merge compatibility suites. Strict analysis still reports only the same six findings in unchanged files. The normal game output was locked by the running game, so validation used `bin/BossEnemyCheck/net9.0` without closing it. Full manual balance testing is still needed.
+
+## Immediate disappearance at half health
+
+`3902 proj/Core/Rooms/BossArena/EagleEncounter.cs` no longer waits for the helper phase before starting the climb. The health transition is checked before the freeze pause. `EagleAscent.cs` now uses health alone to trigger disappearance, removing a second condition that could leave the eagle visible and unable to take more damage. The hidden boss has no hitbox, remaining attacks are cleared, and the first climbing platform starts its warning immediately. It returns when the player reaches the summit.
+
+`RegressionChecks/BossStageChecks.cs` checks immediate disappearance during dives, barrels, helper attacks, and freezing, as well as the complete climb and final fight. This improves correctness and keeps the transition rule in one place.

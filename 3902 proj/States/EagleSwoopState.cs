@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using ArmadilloGame.Entities;
+using ArmadilloGame.Core;
 using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.States;
@@ -13,6 +14,7 @@ internal sealed class EagleSwoopState : IBossState
     public EagleSwoopState(Boss boss, Vector2 destination, int remainingDives)
     {
         this.boss = boss;
+        boss.SetPose(BossPose.Dive);
         this.destination = destination;
         this.remainingDives = remainingDives;
     }

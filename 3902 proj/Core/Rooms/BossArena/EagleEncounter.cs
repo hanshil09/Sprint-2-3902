@@ -12,14 +12,12 @@ internal sealed class EagleEncounter
 {
     private const double DiveSeconds = 7;
     private const double BarrelSeconds = 6;
-    private const double CrowSeconds = 7;
-    private const double CrowIntroSeconds = 3;
+    private const double HelperSeconds = 7;
     private readonly Boss boss;
     private readonly IProjectileManager projectiles;
-    private bool reinforcementsSeen;
     private readonly IPlayer player;
     private readonly BarrelRain barrels;
-    private readonly CrowFlock flock;
+    private readonly EagleFlock flock;
     private readonly EagleAscent ascent;
     private double timer;
 
@@ -29,7 +27,7 @@ internal sealed class EagleEncounter
         this.projectiles = projectiles;
         this.player = player;
         barrels = new BarrelRain(projectiles, level.WorldBounds);
-        flock = new CrowFlock(level, player);
+        flock = new EagleFlock(level, player);
         ascent = new EagleAscent(boss, level, player);
     }
     public EncounterStage Stage { get; private set; }
@@ -40,7 +38,7 @@ internal sealed class EagleEncounter
             return Stage switch
             {
                 EncounterStage.Barrels => "DODGE THE MARKED BARREL DROPS",
-                EncounterStage.Crows => "CLEAR THE CROWS - ATTACK THE EAGLE",
+                EncounterStage.Helpers => "CLEAR THE SMALL EAGLES - ATTACK THE EAGLE",
                 EncounterStage.Ascending => "CLIMB THE APPEARING LEDGES - J BOOST",
                 EncounterStage.Final => "FINAL FIGHT - DODGE THE DOUBLE DIVE",
                 EncounterStage.Complete => "FIRE OUT - REACH THE UPPER BEACON",
@@ -63,12 +61,7 @@ internal sealed class EagleEncounter
             return;
         }
         flock.Update(time);
-        if (boss.IsFrozen)
-        {
-            return;
-        }
-        reinforcementsSeen |= Stage == EncounterStage.Crows && timer >= CrowIntroSeconds;
-        ascent.Update(time, reinforcementsSeen);
+        ascent.Update(time);
         if (ascent.HasStarted)
         {
             if (Stage != EncounterStage.Ascending && Stage != EncounterStage.Final)
@@ -84,6 +77,10 @@ internal sealed class EagleEncounter
             }
             return;
         }
+        if (boss.IsFrozen)
+        {
+            return;
+        }
         timer += time.ElapsedGameTime.TotalSeconds;
         barrels.Update(time, Stage == EncounterStage.Barrels, player);
         if (Stage == EncounterStage.Diving && timer >= DiveSeconds)
@@ -96,10 +93,10 @@ internal sealed class EagleEncounter
         {
             barrels.Clear();
             flock.Summon();
-            Stage = EncounterStage.Crows;
+            Stage = EncounterStage.Helpers;
             timer = 0;
         }
-        else if (Stage == EncounterStage.Crows && timer >= CrowSeconds)
+        else if (Stage == EncounterStage.Helpers && timer >= HelperSeconds)
         {
             flock.Clear();
             Stage = EncounterStage.Diving;

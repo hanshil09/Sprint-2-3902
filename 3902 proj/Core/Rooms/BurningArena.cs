@@ -13,6 +13,7 @@ namespace ArmadilloGame.Core;
 internal sealed class BurningArena
 {
     private readonly Player player;
+    private readonly GameObjectCycler enemies;
     private readonly EagleEncounter encounter;
     private readonly ArenaFire fire;
     private readonly AirBoost boost = new AirBoost();
@@ -20,6 +21,7 @@ internal sealed class BurningArena
 
     public BurningArena(Level level, IPlayer target, GameObjectCycler enemies, IProjectileManager projectiles)
     {
+        this.enemies = enemies;
         while (target is PlayerDecorator decorator)
         {
             target = decorator.Inner;
@@ -60,6 +62,10 @@ internal sealed class BurningArena
         fire.IsActive = !progress.BossDefeated;
         fire.Update(time);
         encounter?.Update(time);
+        if (progress.BossDefeated)
+        {
+            ArenaResidents.Clear(enemies.Objects);
+        }
         if (player == null || player.Health <= 0)
         {
             return;

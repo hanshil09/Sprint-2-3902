@@ -20,7 +20,7 @@ namespace ArmadilloGame.Entities
             PhaseOneHealthNumerator = 1,
             PhaseTwoHealthNumerator = 1,
             PhaseHealthDenominator = 2,
-            CreateSprite = static (pose, tint, size) => new ArmadilloGame.Sprites.EagleSprite(tint, size, pose == BossPose.Attack),
+            CreateSprite = static (pose, tint, size) => new ArmadilloGame.Sprites.EagleSprite(tint, size, pose),
             CreateProjectileSprite = static () => new ArmadilloGame.Sprites.FeatherSprite()
         };
 

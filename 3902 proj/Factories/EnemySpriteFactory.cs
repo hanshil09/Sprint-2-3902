@@ -68,6 +68,7 @@ namespace ArmadilloGame.Factories
             enemySpriteSheet = content.Load<Texture2D>("Sprites/enemySprites");
             ArmadilloGame.UI.ArenaHud.Load(content);
             ArenaSpriteAtlas.Load(content);
+            ExtraEnemySprites.Load(content);
             objectSpriteSheet = content.Load<Texture2D>(SpriteAtlas.AssetName);
         }
 
@@ -76,7 +77,11 @@ namespace ArmadilloGame.Factories
             if (kind == EnemyKind.Warlord)
             {
                 // Use the same eagle design in the object showcase and the final fight.
-                return new EagleSprite(tint, EnemyWidth, false);
+                return new EagleSprite(tint, EnemyWidth, BossPose.Idle);
+            }
+            if (ExtraEnemySprites.Supports(kind))
+            {
+                return ExtraEnemySprites.Enemy(kind, tint, facingLeft);
             }
             if (kind == EnemyKind.Sentry || kind == EnemyKind.Sentinel)
             {

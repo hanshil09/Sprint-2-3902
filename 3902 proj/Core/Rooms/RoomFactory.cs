@@ -50,6 +50,7 @@ namespace ArmadilloGame.Core
         {
             GameObjectCycler enemies = new GameObjectCycler();
             level.FillEnemyCycler(enemies, player, projectiles, collisionManager);
+            ArenaResidents.Add(level, player, projectiles, collisionManager, enemies);
             return new Room(level, projectiles, enemies, player);
         }
     }
