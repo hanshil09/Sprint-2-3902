@@ -1,67 +1,79 @@
-# Sprint 4 — Armadillo Platformer
+# Armadillo Platformer — Sprint 5
 
-Title music: [“Bama Country” by Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100359), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Converted from MP3 to mono WAV for the game.
+A Wild West themed platformer built with C# and MonoGame. Explore connected rooms, collect weapons and keys, switch between standing and ball forms, and defeat the eagle boss. Reach the final beacon to win.
 
-Key and door sound effects: [SpritePilot](https://spritepilot.com/free-game-assets/sound-effects), CC0.
+## Sprint 5 features
 
-Start in Command Hub, collect keys to unlock rooms, and defeat the eagle boss.
-Touch the final beacon to win.
+- **Shooting and inventory:** Mouse aiming, selectable weapons, ammo pickups, medkits, and shields.
+- **Campfire checkpoints:** Activate a camp to save a respawn point during the current run.
+- **Final boss:** A staged eagle fight with falling barrels, smaller eagle helpers, and platforms for climbing higher in the arena.
+- **More enemies:** Mushroom, evil plant, and slug enemies in the final boss room.
+- **HUD and menus:** Health and inventory information, equipped weapon display, and a room preview menu.
+- **Selfie mode:** Take pictures in the game and view them in the photo gallery.
 
-## Run the game
+## How to run
 
-Install the .NET 9 SDK and run this from the repository root:
+Install the .NET 9 SDK. Open a terminal in the repository folder and run:
 
 ```powershell
 dotnet run --project "3902 proj/3902 proj.csproj"
 ```
 
+Press Enter to move through the start screens and begin playing.
+
 ## Controls
 
-| Key | Action |
+| Key / input | Action |
 |---|---|
-| Enter | Start |
 | A / D or Left / Right | Move |
 | W / Up / Space | Jump |
-| Shift | Switch forms |
-| Tab | Pause, preview rooms, and select a weapon |
-| Mouse / Left click | Aim / fire the equipped weapon |
-| Right click | Next room (testing shortcut) |
-| 1 / 2 / 3 / 4 | Equip boomerang / pistol / shotgun / molotov |
-| C / V | Use med kit / shield |
-| J (boss room) | Air boost once per jump; land to recharge |
-| F1 / H | Show all controls |
-| M / R / Q | Mute / reset / quit |
+| Shift | Switch between standing and ball forms |
+| Mouse | Aim |
+| Left click | Fire the equipped weapon |
+| 1 / 2 / 3 / 4 | Select boomerang / pistol / shotgun / molotov |
+| C | Use a medkit |
+| V | Use a shield |
+| F | Activate a nearby campfire |
+| J | Air boost in the boss room; land to recharge |
+| Tab | Open or close the room preview and weapon menu |
+| F2 / F3 | Open selfie mode / photo gallery |
+| F1 / H | Show controls |
+| Enter | Start or return to a saved camp after death when available |
+| M | Toggle mute |
+| R | Reset the game |
+| Q / Escape | Quit |
 
-See the [gameplay guide](Documentation/GameplayGuide.md) for the other controls,
-room and weapon details, and credits.
+### Testing shortcuts
 
-## Sprint 4 documentation
+| Key / input | Action |
+|---|---|
+| Right click | Go to the next room |
+| Backtick | Toggle developer controls |
+| Page Up / Page Down | Previous / next room while developer controls are enabled |
+| E | Damage the player while developer controls are enabled |
 
-- [Reflection and burndown chart](Documentation/SprintReflection.md)
-- [Code reviews](Documentation/CodeReviews/sprint4%20code%20rveiew)
-- [Code quality changes](Documentation/CodeQuality/Sprint4-CodeQuality.md)
-- [Strict .NET analyzer results](Documentation/CodeAnalyzer/Sprint4-Results.md)
-- [Automated regression checks](RegressionChecks/README.md)
+## Known issues
 
-The team also playtested the game manually.
+- Returning to the hub may fail if there is no clear space beside the door.
+- The player may get stuck when overlapping several blocks.
 
-## Possible bugs
+## Tools and documentation
 
-- Returning to the hub may fail if there’s no clear spot to the right of the door.
-- The player may get stuck if they overlap multiple blocks at once.
+We use .NET code analyzers to find code quality issues and automated regression checks to check game behavior. Analyzer findings, fixes, and suppression reasons are documented separately.
 
-## Sprint 5 planning
+Run the code analyzer with the game closed:
 
-The current rooms have simple layouts. In Sprint 5, we plan to build more complex rooms and update combat, enemies, inventory, the HUD and menus, and Wild West audio.
+```powershell
+dotnet build "3902 proj/3902 proj.csproj" -c Strict
+```
 
-## Eagle boss arena
+- [Analyzer results](Documentation/CodeAnalyzer/Sprint5-Results.md)
+- [Code quality changes](Documentation/CodeQuality/Sprint5-CodeQuality.md)
+- [Sprint 5 code reviews](Documentation/CodeReviews/sprint5%20code%20review/)
+- [Regression check commands](RegressionChecks/README.md)
 
-Dodge the eagle's dives, marked falling barrels, and three small eagle helpers.
-At half health, the eagle disappears and wooden ledges appear upward.
-Use **J** for a short boost; land to recharge. Climb to the top for the final
-fight, then touch the upper beacon. A hopping mushroom, shooting plant, and
-slow slug also guard the lower ledges. The fire below is lethal. Ice briefly
-freezes the boss and can freeze the small eagles.
+## Credits
 
-[Boss arena preview](Documentation/BossArena-Preview.png) |
-[Code quality changes](Documentation/CodeQuality/Sprint5-CodeQuality.md)
+Title music: ["Bama Country" by Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100359), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Key and door sounds: [SpritePilot](https://spritepilot.com/free-game-assets/sound-effects), CC0.

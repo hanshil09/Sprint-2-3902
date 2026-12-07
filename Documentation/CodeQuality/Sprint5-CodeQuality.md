@@ -99,3 +99,11 @@ Validation for the team's sprite update: the separate build and real sprite rend
 `3902 proj/Core/Rooms/BossArena/EagleEncounter.cs` no longer waits for the helper phase before starting the climb. The health transition is checked before the freeze pause. `EagleAscent.cs` now uses health alone to trigger disappearance, removing a second condition that could leave the eagle visible and unable to take more damage. The hidden boss has no hitbox, remaining attacks are cleared, and the first climbing platform starts its warning immediately. It returns when the player reaches the summit.
 
 `RegressionChecks/BossStageChecks.cs` checks immediate disappearance during dives, barrels, helper attacks, and freezing, as well as the complete climb and final fight. This improves correctness and keeps the transition rule in one place.
+
+## Analyzer cleanup - December 7, 2026
+
+- Removed unused HeadingColor from PlayerHud and the always-false one-pellet branch from PlayerArsenal. This removes dead code and makes the code simpler.
+- Kept normal Random for the visual film grain and documented a suppression only around that call. Cryptographic randomness is unnecessary for this visual effect.
+- Added three field-specific resource ownership suppressions in `3902 proj/Properties/ResourceOwnershipSuppressions.cs`. MonoGame already disposes the ContentManager-owned background/title textures and the registered graphics manager through the existing base.Dispose call. This preserves the framework's cleanup order.
+- Grouped the existing HUD methods under `3902 proj/UI/PlayerHud` and arsenal methods under `3902 proj/Entities/Player/Arsenal` to keep changed files below 120 lines. These are partial files for the same classes; the grouping does not itself change class responsibilities or behavior.
+- The Strict rebuild passed with zero warnings and zero errors. The analyzer record groups issues under December 5 and 6, while recording the actual completion and verification date as December 7.

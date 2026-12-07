@@ -1,0 +1,84 @@
+READABILITY REVIEW
+
+Author of the code review: Hanshil Solanki
+Date of the code review: December 7, 2026
+Sprint number: 5
+Name of the .cs files being reviewed: CheckpointPlacement.cs, CheckpointManager.cs,
+Campfire.cs, GameAudio.cs, SelfieStage.cs, SupplyCrate.cs, and CrateDropChecks.cs
+Author of the changes being reviewed: Arnav Kumar
+Number of minutes taken to complete the review: [Enter your actual review time before submitting]
+
+Changes reviewed (confirmed against Arnav's recent GitHub commits):
+- November 30, 2026, b691fdd: Added campfire assets and checkpoint placement.
+- November 30, 2026, db38a47: Added campfire activation and respawning.
+- November 30, 2026, 3936868: Improved selfie placement and enemy-pose drawing.
+- December 1, 2026, a94dc30: Added weapon and campfire sound updates.
+- December 1, 2026, d93adfd: Allowed rolling to open Morph Ball crates and added a check.
+
+This review covers Arnav's changes in these commits, not other team members' work or entire shared files.
+
+Specific comments on what is readable and what is not:
+
+What I noticed was readable:
+CheckpointPlacement handles finding safe ground, CheckpointManager handles the saved camp,
+and Campfire handles lighting and interaction. Each class has a clear job. Names such as
+TryFind, IsSafe, TryLight, and Respawn explain what the methods do.
+
+SelfieStage uses named distances and checks the helper's route without moving the real
+player. SupplyCrate keeps the rolling rule in TryBreakFromRoll and prevents an item from
+being released twice. These rules are easy to find.
+
+What I noticed could be improved:
+CheckpointManager.Interact combines TryLight, which changes the camp's state, with several
+checks in one if statement. Separate normal if blocks would make the lighting and reuse
+paths easier to follow. In SelfieStage, solidBounds and obstacleBounds would be clearer
+names than solid and obstacles because those lists contain rectangles.
+
+
+CODE QUALITY REVIEW
+
+Author of the code review: Hanshil Solanki
+Date of the code review: December 7, 2026
+Sprint number: 5
+Name of the .cs files being reviewed: CheckpointPlacement.cs, CheckpointManager.cs,
+Campfire.cs, GameAudio.cs, SelfieStage.cs, SupplyCrate.cs, and CrateDropChecks.cs
+Author of the changes being reviewed: Arnav Kumar
+
+Specific comments on code quality:
+
+What I noticed:
+The checkpoint classes have good cohesion because placement, saved state, and lighting
+are separate. Selfie placement is separated from rendering. GameAudio owns the looping
+camp sound and disposes its SoundEffectInstance. Reusing the crate's existing break and
+single-drop methods avoids duplicating item-release rules.
+
+Main issue to fix:
+The new rolling-crate test in CrateDropChecks.cs:118 uses only two tile rows. That gives
+64 pixels of room height, but the standing player is 80 pixels tall. Constructing this
+fixture throws before the rolling check starts. I reproduced that exception. Add two
+empty rows above the existing tiles, then rerun the rolling and single-drop check. This
+is a test-setup problem; it does not prove that rolling into the crate is broken.
+
+Maintainability improvement:
+CheckpointPlacement copies the standing player's size as 68 by 80. Camp size is also
+repeated in CheckpointPlacement, Campfire, and CampRenderer. Sharing the camp dimensions
+and obtaining the standing player size from one definition would reduce coupling and
+avoid inconsistent placement when the artwork or player size changes.
+
+Hypothetical change:
+If we add two campfires in one room, CheckpointManager currently stops at the first
+usable camp and remembers lit camps by room number. It would need a separate camp ID
+and a way to select the nearby camp. The separate placement and lighting classes could
+still be reused, which makes this change easier than keeping everything in Game1.
+
+Checks performed on the current integrated local build:
+- Audio event checks passed (11 checks). These check sound requests, not speaker playback.
+- Selfie sequence and placement checks passed, including the room placement checks.
+- The checkpoint suite stopped at "desert-01.room: camp found". The current room has no
+  camp marker in its tile grid. Its later layout changes are not attributed to Arnav in
+  this review; the team should restore a marker or update the intended room policy.
+- The new two-row crate fixture was reproduced separately and throws:
+  "The level has no non-overlapping spawn position for an entity."
+- Game code was not changed as part of this review. Manual sound and gameplay testing
+  were not performed for this review.
+
