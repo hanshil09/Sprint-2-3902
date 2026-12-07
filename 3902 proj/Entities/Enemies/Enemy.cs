@@ -66,6 +66,7 @@ namespace ArmadilloGame.Entities
         public bool IsDestroyed => State is DestroyedEnemyState;
 
         public Vector2 Home { get; }
+        public Rectangle WorldBounds => collisionManager.WorldBounds;
 
         public int Facing
         {
@@ -145,7 +146,7 @@ namespace ArmadilloGame.Entities
         public void MoveBy(float distance)
         {
             Position = collisionManager.MoveHorizontally(this, Position, Width, Height, distance,
-                0, ScreenWidth - Width);
+                WorldBounds.Left, WorldBounds.Right - Width);
         }
 
         public bool FlyHorizontally(float distance)
@@ -157,7 +158,7 @@ namespace ArmadilloGame.Entities
             }
             float desired = Position.X + distance;
             float x = collisionManager.MoveHorizontally(this, Position, Width, Height, distance,
-                0, ScreenWidth - Width).X;
+                WorldBounds.Left, WorldBounds.Right - Width).X;
             bool blocked = x != desired;
             Position = new Vector2(x, Position.Y);
             return blocked;
@@ -171,7 +172,7 @@ namespace ArmadilloGame.Entities
             }
             float desired = Position.Y + distance;
             float y = collisionManager.MoveVertically(this, Position, Width, Height, distance,
-                0, ScreenHeight - Height).Y;
+                WorldBounds.Top, WorldBounds.Bottom - Height).Y;
             bool blocked = y != desired;
             Position = new Vector2(Position.X, y);
             return blocked;

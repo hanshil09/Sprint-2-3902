@@ -48,9 +48,19 @@ internal partial class Level
             {
                 continue;
             }
+            EnemyConfiguration configuration = null;
+            if (placement.Kind != EnemyKind.Warlord)
+            {
+                configuration = EntityFactory.CreateEnemyConfiguration(placement.Kind, DifficultyTier);
+                if (data.Name == "Hazard Crossing" && placement.Kind == EnemyKind.Beetle)
+                {
+                    configuration = new EnemyConfiguration(placement.Kind, configuration.Stats,
+                        new ArmadilloGame.Behaviors.MousePursuitBehavior(), configuration.StartingHealth);
+                }
+            }
             IEnemy enemy = placement.Kind == EnemyKind.Warlord
                 ? new Boss(start, player, projectiles)
-                : new Enemy(start, blocks, EntityFactory.CreateEnemyConfiguration(placement.Kind, DifficultyTier), player,
+                : new Enemy(start, blocks, configuration, player,
                     projectiles, Gravity, collisionManager);
             cycler.Add(enemy);
             occupied.Add(new Rectangle((int)start.X, (int)start.Y, size.X, size.Y));

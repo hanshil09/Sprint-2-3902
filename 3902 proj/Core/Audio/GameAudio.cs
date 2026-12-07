@@ -7,7 +7,7 @@ using Microsoft.Xna.Framework.Content;
 
 namespace ArmadilloGame.Core
 {
-    internal sealed class GameAudio : IDisposable
+    internal sealed partial class GameAudio : IDisposable
     {
         private readonly Dictionary<GameSound, SoundEffect> effects = new();
         private SoundEffectInstance music;

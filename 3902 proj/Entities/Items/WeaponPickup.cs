@@ -31,6 +31,9 @@ namespace ArmadilloGame.Entities
 
         public static bool IsWeaponPickup(ItemKind kind) => WeaponFor.ContainsKey(kind);
 
+        public WeaponKind Weapon => weapon;
+        public bool IsNewUnlock { get; private set; }
+
         public Vector2 Position { get; set; }
 
         public Rectangle Bounds => new Rectangle((int)Position.X, (int)Position.Y, sprite.Width, sprite.Height);
@@ -41,6 +44,7 @@ namespace ArmadilloGame.Entities
             {
                 return false;
             }
+            IsNewUnlock = !player.IsWeaponUnlocked(weapon);
             player.UnlockWeapon(weapon);
             collected = true;
             return true;

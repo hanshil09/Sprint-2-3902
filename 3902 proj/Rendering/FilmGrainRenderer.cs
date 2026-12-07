@@ -84,7 +84,9 @@ namespace ArmadilloGame.Rendering
         {
             for (int i = 0; i < noiseData.Length; i++)
             {
+#pragma warning disable CA5394 // Visual noise only; no passwords, tokens, or other security data.
                 byte value = (byte)random.Next(256);
+#pragma warning restore CA5394
 
                 noiseData[i] = new Color(
                     value,

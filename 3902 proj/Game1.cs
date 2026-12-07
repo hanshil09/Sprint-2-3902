@@ -48,6 +48,7 @@ namespace ArmadilloGame
         private BackgroundRenderer backgroundRenderer;
         private CloudRenderer cloudRenderer;
         private MazeFogRenderer mazeFogRenderer;
+        private WeaponUnlockPopup weaponUnlockPopup;
 
         // Game states
         private GameState gameState;
@@ -130,6 +131,17 @@ namespace ArmadilloGame
         public GameState State => gameState;
 
         public Room ActiveRoom => roomManager.ActiveRoom;
+
+        public void RecallBoomerang()
+        {
+            foreach (IProjectile projectile in ActiveRoom.Projectiles.Projectiles)
+            {
+                if (projectile is BoomerangProjectile boomerang)
+                {
+                    boomerang.Recall();
+                }
+            }
+        }
 
         public void ToggleHelp() => controlsOverlay.ToggleHelp();
 
@@ -360,6 +372,7 @@ namespace ArmadilloGame
             SpriteFont uiFontLarge = Content.Load<SpriteFont>("Fonts/Controls-Large");
 
             controlsOverlay = new ControlsOverlay(uiFontLarge, GraphicsDevice);
+            weaponUnlockPopup = new WeaponUnlockPopup(GraphicsDevice, uiFontLarge);
             campRenderer = new CampRenderer(Content.Load<Texture2D>("Sprites/armadillo-campfire"));
             respawnState = new RespawnState(GraphicsDevice, DrawActiveGameplay,
                 RestoreCheckpoint, () => { StartGame(); RefreshGameplayController(); });
@@ -384,7 +397,8 @@ namespace ArmadilloGame
                 () => Player,
                 MenuColor,
                 ReturnToCamp,
-                () => checkpoints.ActiveRoom.HasValue);
+                () => checkpoints.ActiveRoom.HasValue, outfitMenu: new OutfitMenu(uiFontLarge,
+                    Content.Load<Texture2D>("Sprites/dilloSpriteTest2"), controlsOverlay, StartGame));
 
             titleScreenState = new TitleScreenState(
                 titleTexture,
@@ -467,8 +481,21 @@ namespace ArmadilloGame
 
         protected override void Update(GameTime gameTime)
         {
+            audio.UpdateUnlockMusic(gameTime);
             cloudRenderer?.Update(gameTime);
             mazeFogRenderer?.Update(gameTime);
+            if (State == GameState.Gameplay && weaponUnlockPopup?.IsOpen == true)
+            {
+                MouseState mouse = Mouse.GetState();
+                var position = new Point(mouse.X * ScreenWidth / WindowWidth, mouse.Y * ScreenHeight / WindowHeight);
+                weaponUnlockPopup.Update(gameTime, new Rectangle(0, 0, ScreenWidth, ScreenHeight), position);
+                if (!weaponUnlockPopup.IsOpen)
+                {
+                    RefreshGameplayController();
+                }
+                base.Update(gameTime);
+                return;
+            }
             currentState.Update(gameTime);
             UpdateCampAudio();
             base.Update(gameTime);
@@ -525,6 +552,7 @@ namespace ArmadilloGame
                 gameplayFilmGrain?.Dispose();
                 cloudRenderer?.Dispose();
                 mazeFogRenderer?.Dispose();
+                weaponUnlockPopup?.Dispose();
 
                 // Gameplay systems
                 barrelStorm?.Dispose();
@@ -666,6 +694,13 @@ namespace ArmadilloGame
         private void DrawHud(Room room)
         {
             playerHud.Draw(spriteBatch, Player, weapons);
+            foreach (IProjectile projectile in room.Projectiles.Projectiles)
+            {
+                if (projectile is BoomerangProjectile { IsActive: true, IsStuck: true })
+                {
+                    controlsOverlay.DrawSmallText(spriteBatch, "X: Recall boomerang", 350, 110, true);
+                }
+            }
             if (checkpoints.Camp?.CanInteract(Player) == true)
             {
                 string prompt = checkpoints.IsActive ? "Checkpoint set" : "F: Light / activate camp";
@@ -709,11 +744,13 @@ namespace ArmadilloGame
                     spriteBatch,
                     GraphicsDevice.Viewport);
             }
+            weaponUnlockPopup.Draw(spriteBatch, new Rectangle(0, 0, ScreenWidth, ScreenHeight));
         }
 
         private void InitializeGameObjects()
         {
             checkpoints.Reset();
+            weaponUnlockPopup?.Reset();
             shotgun.Reset();
             selfieNeedsSpace = false;
 
@@ -833,6 +870,11 @@ namespace ArmadilloGame
                 gameTime);
 
             ApplyPowerUps(activeRoom.CollectItems(Player));
+            if (weaponUnlockPopup.IsOpen)
+            {
+                weapons.CancelFire();
+                return;
+            }
 
             showcase.Update(gameTime);
 
@@ -869,13 +911,21 @@ namespace ArmadilloGame
             {
                 if (item is ResourcePickup { Kind: ItemKind.Key }) keyCollected = true;
                 else otherCollected = true;
+                if (item is WeaponPickup { IsNewUnlock: true } pickup)
+                {
+                    weaponUnlockPopup.Show(pickup.Weapon);
+                    audio.PlayWeaponUnlock(pickup.Weapon);
+                }
                 if (item is IPowerUp powerUp)
                 {
                     Player = powerUp.Apply(Player, this);
                 }
             }
             if (keyCollected) audio.Play(GameSound.KeyPickup);
-            if (otherCollected) audio.Play(GameSound.Pickup);
+            if (otherCollected && !weaponUnlockPopup.IsOpen)
+            {
+                audio.Play(GameSound.Pickup);
+            }
         }
 
         private void CheckForGameEnd()

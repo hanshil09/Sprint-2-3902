@@ -10,8 +10,7 @@ namespace ArmadilloGame.Behaviors
         private const double WavePeriodSeconds = 1.8;
         private const float SwaySpeed = 60f;
         private const float HoverAbovePlayer = 120f;
-        private const float MinimumAltitude = 24f;
-        private const float MaximumAltitude = 380f;
+        private const float AltitudeMargin = 24f;
         private const float AltitudeEasing = 2.5f;
         private const float VerticalSpeed = 220f;
         private const float SightHeight = 1000f;
@@ -44,7 +43,7 @@ namespace ArmadilloGame.Behaviors
                     fireCooldown = FireCooldownSeconds;
                 }
                 goalX = enemy.TargetCenter.X - enemy.Width / 2f;
-                goalAltitude = MathHelper.Clamp(enemy.TargetCenter.Y - HoverAbovePlayer - enemy.Height / 2f, MinimumAltitude, MaximumAltitude);
+                goalAltitude = MathHelper.Clamp(enemy.TargetCenter.Y - HoverAbovePlayer - enemy.Height / 2f, enemy.WorldBounds.Top + AltitudeMargin, enemy.WorldBounds.Bottom - enemy.Height - AltitudeMargin);
                 speed = enemy.Stats.ActionSpeed;
             }
             else

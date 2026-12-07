@@ -8,7 +8,7 @@ namespace ArmadilloGame.Behaviors
     {
         private readonly bool airborne;
         private double shotTimer;
-        private double movementTimer;
+        private readonly SentinelFlight flight = new SentinelFlight();
         private int burstRemaining = 3;
 
         public GuardBehavior(bool airborne) => this.airborne = airborne;
@@ -19,9 +19,7 @@ namespace ArmadilloGame.Behaviors
             enemy.Face(enemy.DirectionToTarget);
             if (airborne)
             {
-                movementTimer += elapsed;
-                float targetY = enemy.Home.Y + (float)System.Math.Sin(movementTimer * 2) * 48;
-                enemy.FlyVertically(targetY - enemy.Position.Y);
+                flight.Update(enemy, (float)elapsed);
             }
             else
             {

@@ -15,6 +15,7 @@ internal sealed partial class MenuState : IGameState
 {
     private const double CampReturnSeconds = 3;
     private readonly ControlsOverlay overlay;
+    private readonly OutfitMenu outfitMenu;
     private readonly GraphicsDevice graphics;
     private readonly Action start;
     private readonly Action reset;
@@ -33,9 +34,10 @@ internal sealed partial class MenuState : IGameState
         Action start, Action reset, Action mute, Action quit,
         Func<GameState> state, Func<IPlayer> player, Color background,
         Action respawn = null, Func<bool> canRespawn = null,
-        Func<KeyboardState> getKeyboardState = null)
+        Func<KeyboardState> getKeyboardState = null, OutfitMenu outfitMenu = null)
     {
         this.overlay = overlay;
+        this.outfitMenu = outfitMenu;
         this.graphics = graphics;
         this.start = start;
         this.reset = reset;
@@ -62,6 +64,8 @@ internal sealed partial class MenuState : IGameState
         if (screen == GameState.StartMenu)
         {
             keyboard.RegisterSinglePressCommand(Keys.Enter, new GameActionCommand(start));
+            outfitMenu?.Open();
+            keyboard.RegisterSinglePressCommand(new GameActionCommand(overlay.ToggleHelp), Keys.F1, Keys.H);
         }
         else
         {
@@ -79,6 +83,10 @@ internal sealed partial class MenuState : IGameState
     public void Update(GameTime gameTime)
     {
         controller.Update();
+        if (state() == GameState.StartMenu)
+        {
+            outfitMenu?.Update(graphics.Viewport);
+        }
         if (state() != GameState.GameOver || respawnSecondsRemaining <= 0)
         {
             return;

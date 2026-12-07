@@ -9,6 +9,7 @@ namespace ArmadilloGame.Entities;
 
 internal partial class Player
 {
+    private readonly ArmadilloGame.Rendering.ShieldAuraRenderer shieldAura = new();
     public void EnterRoom(
         IReadOnlyList<IBlock> blocks,
         IProjectileManager projectiles,
@@ -43,6 +44,7 @@ internal partial class Player
     public void Update(GameTime gameTime)
     {
         shield.Update(gameTime.ElapsedGameTime);
+        shieldAura.Update(gameTime, IsShieldActive);
         if (movement.BeginFrame())
         {
             form.RefreshSprite();
@@ -53,5 +55,9 @@ internal partial class Player
         form.Update(gameTime);
     }
 
-    public void Draw(SpriteBatch spriteBatch) => form.Draw(spriteBatch);
+    public void Draw(SpriteBatch spriteBatch)
+    {
+        form.Draw(spriteBatch);
+        shieldAura.Draw(spriteBatch, this, shield.RemainingFraction);
+    }
 }

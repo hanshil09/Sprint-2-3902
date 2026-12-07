@@ -30,6 +30,7 @@ Press Enter to move through the start screens and begin playing.
 | Shift | Switch between standing and ball forms |
 | Mouse | Aim |
 | Left click | Fire the equipped weapon |
+| X | Recall the boomerang; it bounces four times and sticks on the fifth wall hit |
 | 1 / 2 / 3 / 4 | Select boomerang / pistol / shotgun / molotov |
 | C | Use a medkit |
 | V | Use a shield |
@@ -80,4 +81,4 @@ Key and door sounds: [SpritePilot](https://spritepilot.com/free-game-assets/soun
 
 Weapon unlock cheer: "scottstoked_yeehaw.wav" by shawshank73, [Freesound](https://freesound.org/people/shawshank73/sounds/102437/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Trimmed, normalized, and mixed with weapon effects.
 
-Weapon unlock reload effects: [Shotgun Reload Sound effects](https://opengameart.org/content/shotgun-reload-sound-effects), CC0. Trimmed and mixed into the pistol and shotgun unlock sounds.
+Weapon unlock reload effects: [Shotgun Reload Sound effects](https://opengameart.org/content/shotgun-reload-sound-effects), CC0. Trimmed and mixed into the pistol and shotgun unlock sounds and the boomerang impact.

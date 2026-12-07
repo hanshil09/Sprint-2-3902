@@ -131,11 +131,11 @@ internal static class PickupChecks
         player.Update(Step(4));
         Check("battery can be stored while shield is active", player.TryAddItem(ItemKind.ShieldBattery) && player.Inventory.ShieldCount == 1);
         Check("active shield cannot consume another charge", !player.UseShield() && player.Inventory.ShieldCount == 1);
-        player.Update(Step(1.1));
+        player.Update(Step(6.1));
         Check("collecting battery does not extend active shield", !player.IsShieldActive);
         Check("stored battery can activate after expiry", player.UseShield() && player.Inventory.ShieldCount == 0 && player.IsShieldActive);
-        player.Update(Step(5.1));
-        Check("manual shield expires after five seconds", !player.IsShieldActive);
+        player.Update(Step(10.1));
+        Check("manual shield expires after ten seconds", !player.IsShieldActive);
         Check("empty inventory cannot activate shield", !player.UseShield());
     }
 

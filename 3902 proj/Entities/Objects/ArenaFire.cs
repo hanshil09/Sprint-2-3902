@@ -31,7 +31,7 @@ internal sealed class ArenaFire : IPlayerTrigger
     }
     public void OnPlayerContact(IPlayer target)
     {
-        if (!IsActive)
+        if (!IsActive || target.IsShieldActive)
         {
             return;
         }

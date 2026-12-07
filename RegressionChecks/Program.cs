@@ -1,5 +1,23 @@
 using ArmadilloGame.Core;
 
+if (args.Contains("--boomerang-bounces"))
+{
+    BoomerangBounceChecks.Run();
+    return;
+}
+
+if (args.Contains("--shield-protection"))
+{
+    ShieldProtectionChecks.Run();
+    return;
+}
+
+if (args.Contains("--enemy-room-motion"))
+{
+    EnemyRoomMotionChecks.Run();
+    return;
+}
+
 if (args.Contains("--boss-enemies"))
 {
     BossEnemyChecks.Run();

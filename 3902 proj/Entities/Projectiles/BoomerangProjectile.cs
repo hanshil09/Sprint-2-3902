@@ -1,114 +1,98 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using ArmadilloGame.Interfaces;
 
-namespace ArmadilloGame.Entities
+namespace ArmadilloGame.Entities;
+
+internal sealed partial class BoomerangProjectile : IPlayerWeapon
 {
-    internal sealed class BoomerangProjectile : IPlayerWeapon
+    private const float FlightSpeed = 420;
+    private const float FlightRange = 600;
+    private const float ReturnSpeed = 650;
+    private const float CatchDistance = 28;
+    private readonly Func<Vector2> ownerCenter;
+    private readonly ISprite sprite;
+    private readonly Action impactSound;
+    private readonly HashSet<IEnemy> hitThisPass = new();
+    private Vector2 direction;
+    private float rangeRemaining = FlightRange;
+
+    public BoomerangProjectile(Vector2 position, Vector2 direction, Func<Vector2> ownerCenter,
+        ISprite sprite, Action impactSound = null)
     {
-        private const float LaunchSpeed = 560f;
-        private const float Deceleration = 900f;
-        private const float ReturnSpeed = 520f;
-        private const float CatchDistance = 28f;
-        private const double MaximumLifetime = 4000;
-        private const int Damage = 3;
-
-        private readonly Func<Vector2> ownerCenter;
-        private readonly ISprite sprite;
-        private readonly HashSet<IEnemy> hitThisPass = new HashSet<IEnemy>();
-        // Unit vector the boomerang flies out along (one of the eight 45-degree directions).
-        private readonly Vector2 direction;
-        private float outwardSpeed;
-        private double lifetime;
-
-        public BoomerangProjectile(Vector2 position, Vector2 direction, Func<Vector2> ownerCenter, ISprite sprite)
+        Position = PreviousPosition = position;
+        this.direction = Vector2.UnitX;
+        if (direction.LengthSquared() > float.Epsilon)
         {
-            Position = position;
-            PreviousPosition = position;
-            this.direction = direction.LengthSquared() > float.Epsilon ? Vector2.Normalize(direction) : new Vector2(1f, 0f);
-            this.ownerCenter = ownerCenter;
-            this.sprite = sprite;
-            outwardSpeed = LaunchSpeed;
-            IsActive = true;
+            this.direction = Vector2.Normalize(direction);
         }
+        this.ownerCenter = ownerCenter;
+        this.sprite = sprite;
+        this.impactSound = impactSound;
+    }
+    public Vector2 Position { get; set; }
+    public Vector2 PreviousPosition { get; private set; }
+    public Rectangle Bounds => new((int)Position.X, (int)Position.Y, sprite.Width, sprite.Height);
+    public bool IsActive { get; private set; } = true;
+    public bool IsReturning { get; private set; }
+    public bool IsStuck { get; private set; }
+    public int BounceCount { get; private set; }
 
-        public Vector2 Position { get; set; }
-
-        public Vector2 PreviousPosition { get; private set; }
-
-        public Rectangle Bounds => new Rectangle((int)Position.X, (int)Position.Y, sprite.Width, sprite.Height);
-
-        public bool IsActive { get; private set; }
-
-        public bool IsReturning { get; private set; }
-
-        public void Update(GameTime gameTime)
+    public void Update(GameTime time)
+    {
+        float seconds = (float)time.ElapsedGameTime.TotalSeconds;
+        PreviousPosition = Position;
+        sparkSeconds = Math.Max(0, sparkSeconds - seconds);
+        if (!IsActive || IsStuck)
         {
-            float elapsed = (float)gameTime.ElapsedGameTime.TotalSeconds;
-            PreviousPosition = Position;
-            lifetime += gameTime.ElapsedGameTime.TotalMilliseconds;
-            if (IsReturning)
-            {
-                FlyHome(elapsed);
-            }
-            else
-            {
-                FlyOut(elapsed);
-            }
-            IsActive &= lifetime < MaximumLifetime;
-            sprite.Update(gameTime);
+            return;
         }
-
-        public void HitEnemy(IEnemy enemy)
+        if (!IsReturning && rangeRemaining <= 0)
         {
-            if (!enemy.IsDestroyed && hitThisPass.Add(enemy))
-            {
-                enemy.TakeDamage(Damage);
-            }
+            Recall();
         }
-
-        // Walls send it back early; on the way home it passes through blocks so it can always return.
-        public void HitSolid(IBlock block)
+        if (IsReturning)
         {
-            if (!IsReturning)
-            {
-                StartReturn();
-            }
+            FlyHome(seconds);
         }
-
-        public void Deactivate() => IsActive = false;
-
-        public void Draw(SpriteBatch spriteBatch) => sprite.Draw(spriteBatch, Position);
-
-        private void FlyOut(float elapsed)
+        else
         {
-            Position += direction * outwardSpeed * elapsed;
-            outwardSpeed -= Deceleration * elapsed;
-            if (outwardSpeed <= 0)
-            {
-                StartReturn();
-            }
+            float distance = Math.Min(rangeRemaining, FlightSpeed * seconds);
+            Position += direction * distance;
+            rangeRemaining -= distance;
         }
-
-        private void FlyHome(float elapsed)
+        sprite.Update(time);
+    }
+    public void HitEnemy(IEnemy enemy)
+    {
+        if (!IsStuck && !enemy.IsDestroyed && hitThisPass.Add(enemy))
         {
-            Vector2 center = Position + new Vector2(sprite.Width / 2f, sprite.Height / 2f);
-            Vector2 toOwner = ownerCenter() - center;
-            float distance = toOwner.Length();
-            if (distance <= CatchDistance)
-            {
-                Deactivate();
-                return;
-            }
-            Position += toOwner / distance * Math.Min(distance, ReturnSpeed * elapsed);
+            enemy.TakeDamage(3);
         }
-
-        private void StartReturn()
+    }
+    public void Recall()
+    {
+        if (!IsActive || IsReturning)
         {
-            IsReturning = true;
-            hitThisPass.Clear();
+            return;
         }
+        IsStuck = false;
+        IsReturning = true;
+        hitThisPass.Clear();
+    }
+    public void Deactivate() => IsActive = false;
+
+    private void FlyHome(float seconds)
+    {
+        Vector2 center = Position + new Vector2(sprite.Width / 2f, sprite.Height / 2f);
+        Vector2 offset = ownerCenter() - center;
+        float distance = offset.Length();
+        if (distance <= CatchDistance)
+        {
+            Deactivate();
+            return;
+        }
+        Position += offset / distance * Math.Min(distance, ReturnSpeed * seconds);
     }
 }

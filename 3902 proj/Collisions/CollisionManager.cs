@@ -16,6 +16,7 @@ namespace ArmadilloGame.Collisions
         private readonly Action damagePlayer;
         private readonly Action<Door> enterDoor;
         private Rectangle worldBounds;
+        public Rectangle WorldBounds => worldBounds;
         private readonly BlockCollision blockCollision;
         private List<IGameObject> objects = new List<IGameObject>();
         private readonly RollHitTracker rollHits = new RollHitTracker();
@@ -104,6 +105,11 @@ namespace ArmadilloGame.Collisions
 
         private void ProcessProjectileCollisions(IProjectile projectile)
         {
+            if (projectile is BoomerangProjectile boomerang)
+            {
+                boomerang.ResolveFlight(objects);
+                return;
+            }
             List<(IGameObject Target, Rectangle Bounds, float Time)> impacts = [];
             foreach (IGameObject target in objects)
             {

@@ -5,6 +5,6 @@ namespace ArmadilloGame.Core
         Jump, Shoot, Transform, Pickup, Hurt, Explosion, Item, Victory, Defeat, CrateBreak,
         KeyPickup, DoorUnlock, DoorLocked,
         BoomerangThrow, EmptyTrigger, MolotovBurst, MolotovThrow, PistolFire, ShotgunFire,
-        CampIgnite, CampSaved, CampCrackle
+        CampIgnite, CampSaved, CampCrackle, PistolUnlock, ShotgunUnlock, MolotovUnlock, BoomerangImpact
     }
 }

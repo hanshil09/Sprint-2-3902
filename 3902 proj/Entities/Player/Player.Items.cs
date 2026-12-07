@@ -11,15 +11,11 @@ internal partial class Player
 {
     public bool TakeDamage()
     {
-        int amount = PlayerHealth.DamageAmount;
-
-        // The shield only helps while rolling: half damage in ball form, no effect otherwise.
-        if (IsShieldActive && IsInBallForm)
+        if (IsShieldActive)
         {
-            amount = (amount + 1) / 2;
+            return false;
         }
-
-        health.TakeDamage(amount);
+        health.TakeDamage(PlayerHealth.DamageAmount);
         movement.ApplyKnockback();
 
         return true;

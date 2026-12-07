@@ -176,8 +176,8 @@ namespace ArmadilloGame.UI
             DrawText(spriteBatch, "HELP - F1 / H TO CLOSE", 34, 118, HeadingColor, 0.9f);
             DrawHelpLine(spriteBatch, "MOVE", "A / D or arrows    W / UP / SPACE jump    SHIFT ball form", 151);
             DrawHelpLine(spriteBatch, "WEAPONS", "1 boomerang   2 pistol   3 shotgun   4 molotov", 179);
-            DrawHelpLine(spriteBatch, "FIRE", "LEFT CLICK fires   roll into enemies in ball form", 207);
-            DrawHelpLine(spriteBatch, "ITEMS", "C medkit (full heal)    V shield (5 seconds)", 235);
+            DrawHelpLine(spriteBatch, "FIRE", "LEFT CLICK fires   X recalls the boomerang", 207);
+            DrawHelpLine(spriteBatch, "ITEMS", "C medkit (full heal)    V shield (10 seconds, any form)", 235);
             DrawHelpLine(spriteBatch, "STATUS", $"Medkits {player.Inventory.MedkitCount}   Shields {player.Inventory.ShieldCount}   Energon {player.Inventory.EnergonCount}", 263);
             DrawHelpLine(spriteBatch, "SYSTEM", "TAB map / loadout   M mute   F2 selfie   F3 gallery", 291);
             DrawHelpLine(spriteBatch, "DEV", "` toggles dev testing keys", 319);
