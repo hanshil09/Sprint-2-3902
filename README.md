@@ -77,3 +77,7 @@ dotnet build "3902 proj/3902 proj.csproj" -c Strict
 Title music: ["Bama Country" by Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100359), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Key and door sounds: [SpritePilot](https://spritepilot.com/free-game-assets/sound-effects), CC0.
+
+Weapon unlock cheer: "scottstoked_yeehaw.wav" by shawshank73, [Freesound](https://freesound.org/people/shawshank73/sounds/102437/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Trimmed, normalized, and mixed with weapon effects.
+
+Weapon unlock reload effects: [Shotgun Reload Sound effects](https://opengameart.org/content/shotgun-reload-sound-effects), CC0. Trimmed and mixed into the pistol and shotgun unlock sounds.
