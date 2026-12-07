@@ -47,6 +47,7 @@ namespace ArmadilloGame
         private FilmGrainRenderer gameplayFilmGrain;
         private BackgroundRenderer backgroundRenderer;
         private CloudRenderer cloudRenderer;
+        private MazeFogRenderer mazeFogRenderer;
 
         // Game states
         private GameState gameState;
@@ -337,6 +338,7 @@ namespace ArmadilloGame
             backgroundRenderer = new BackgroundRenderer(backgroundTexture);
             cloudRenderer = new CloudRenderer(GraphicsDevice);
 
+
             shotgun = new ShotgunAbility(
                 Content.Load<Texture2D>("Sprites/Shotgun-helper"),
                 Content.Load<Texture2D>("Sprites/Shotgun-weapon"));
@@ -354,6 +356,7 @@ namespace ArmadilloGame
             ItemSpriteFactory.Instance.LoadAllTextures(Content);
 
             SpriteFont uiFont = Content.Load<SpriteFont>("Fonts/Controls");
+            mazeFogRenderer = new MazeFogRenderer(GraphicsDevice, uiFont);
             SpriteFont uiFontLarge = Content.Load<SpriteFont>("Fonts/Controls-Large");
 
             controlsOverlay = new ControlsOverlay(uiFontLarge, GraphicsDevice);
@@ -465,6 +468,7 @@ namespace ArmadilloGame
         protected override void Update(GameTime gameTime)
         {
             cloudRenderer?.Update(gameTime);
+            mazeFogRenderer?.Update(gameTime);
             currentState.Update(gameTime);
             UpdateCampAudio();
             base.Update(gameTime);
@@ -520,6 +524,7 @@ namespace ArmadilloGame
                 shadowRenderer?.Dispose();
                 gameplayFilmGrain?.Dispose();
                 cloudRenderer?.Dispose();
+                mazeFogRenderer?.Dispose();
 
                 // Gameplay systems
                 barrelStorm?.Dispose();
@@ -622,6 +627,8 @@ namespace ArmadilloGame
             else drawActors(spriteBatch);
 
             spriteBatch.End();
+
+            mazeFogRenderer.Draw(spriteBatch, room, Player, camera.ViewBounds, camera.GetViewMatrix());
 
             // Screen effects
             gameplayFilmGrain.Draw(
