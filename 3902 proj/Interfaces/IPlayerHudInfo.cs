@@ -8,6 +8,6 @@ namespace ArmadilloGame.Interfaces
         int MaxHealth { get; }
         int KeyCount { get; }
 
-        bool IsWeaponUnlocked(WeaponKind kind);
+        PlayerInventoryView Inventory { get; }
     }
 }

@@ -25,7 +25,6 @@ namespace ArmadilloGame.Interfaces
         // Current fall gravity, used by thrown-weapon arcs.
         float Gravity { get; }
 
-        PlayerInventoryView Inventory { get; }
         bool IsShieldActive { get; }
 
         // True while a power-up makes the player immune to damage; contact then damages enemies instead.
@@ -61,6 +60,7 @@ namespace ArmadilloGame.Interfaces
         //bool FirePistol();
 
         // Weapon loadout: unlock state, ammo, and firing the selected weapon.
+        bool IsWeaponUnlocked(WeaponKind kind);
         int WeaponAmmo(WeaponKind kind);
         bool WeaponHasUnlimitedAmmo(WeaponKind kind);
         void UnlockWeapon(WeaponKind kind);

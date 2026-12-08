@@ -1,4 +1,6 @@
 using ArmadilloGame.Entities;
+using ArmadilloGame.Core;
+using ArmadilloGame.Factories;
 using ArmadilloGame.Interfaces;
 using ArmadilloGame.Sprites;
 using ArmadilloGame.Rendering;
@@ -56,8 +58,8 @@ internal sealed partial class PlayerHud
     private static readonly Color SelectedColor =
         new Color(220, 75, 80);
 
-    private static readonly Color LockedColor =
-        new Color(100, 88, 77);
+    private static readonly Color EmptySlotColor =
+        new Color(155, 134, 113);
 
     private static readonly Color KeyOffColor =
         new Color(75, 75, 75);
@@ -75,11 +77,18 @@ internal sealed partial class PlayerHud
 
     private readonly SpriteFont font;
     private readonly Texture2D portraitTexture;
+    private readonly ISprite medkitIcon;
+    private readonly ISprite shieldIcon;
+    private readonly ISprite energonIcon;
 
     public PlayerHud(SpriteFont font, Texture2D portraitTexture)
     {
         this.font = font;
         this.portraitTexture = portraitTexture;
+        ItemSpriteFactory itemSprites = ItemSpriteFactory.Instance;
+        medkitIcon = itemSprites.CreateItemSprite(ItemKind.Medkit);
+        shieldIcon = itemSprites.CreateItemSprite(ItemKind.Shield);
+        energonIcon = itemSprites.CreateItemSprite(ItemKind.Energon);
     }
 
     public void Draw(
