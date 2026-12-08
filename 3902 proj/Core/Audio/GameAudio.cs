@@ -76,6 +76,8 @@ namespace ArmadilloGame.Core
         }
 
         public void StopMusic() => music.Stop();
+        public void PauseMusic() => music.Pause();
+        public void ResumeMusic() => music.Resume();
 
         public void ToggleMute()
         {

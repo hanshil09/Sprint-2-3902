@@ -6,7 +6,7 @@ A Wild West themed platformer built with C# and MonoGame. Explore connected room
 
 - **Shooting and inventory:** Mouse aiming, selectable weapons, ammo pickups, medkits, and shields.
 - **Campfire checkpoints:** Activate a camp to save a respawn point during the current run.
-- **Final boss:** A staged eagle fight with falling barrels, smaller eagle helpers, and platforms for climbing higher in the arena.
+- **Final boss:** A Wanted poster cutscene introduces the eagle on your first entry to Burning Canyon. Press Enter or Escape to skip it. The staged fight features falling barrels, smaller eagle helpers, and platforms for climbing higher in the arena.
 - **More enemies:** Mushroom, evil plant, and slug enemies in the final boss room.
 - **HUD and menus:** The four-slot panel shows the equipped weapon, medkits, shields, and Energon. Item slots update as you collect or use items. The Tab menu previews rooms and lets you select a weapon.
 - **Selfie mode:** Take pictures in the game and view them in the photo gallery.

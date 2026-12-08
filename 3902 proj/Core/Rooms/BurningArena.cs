@@ -77,10 +77,12 @@ internal sealed class BurningArena
             player.Bounce(AirBoost.LiftSpeed);
         }
     }
-    public void Draw(SpriteBatch batch)
+    public void Draw(SpriteBatch batch, bool showHud)
     {
         fire.Draw(batch);
         encounter?.Draw(batch);
+        if (!showHud) return;
+
         Vector2 position = new Vector2(16, 108);
         if (player != null && player.Position.Y < 0)
         {

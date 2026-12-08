@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArmadilloGame.Entities;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ArmadilloGame.Interfaces;
@@ -61,7 +62,7 @@ internal sealed class Room
         Level.Goal?.SetUnlocked(Level.Progress.BossDefeated || !progress.HasLiveBoss());
         arena?.Update(time);
     }
-    public void Draw(SpriteBatch batch, Action<SpriteBatch> drawEnemyPoses = null)
+    public void Draw(SpriteBatch batch, Action<SpriteBatch> drawEnemyPoses = null, bool showArenaHud = true)
     {
         Level.Draw(batch);
         if (drawEnemyPoses == null)
@@ -73,13 +74,20 @@ internal sealed class Room
             drawEnemyPoses(batch);
         }
         Projectiles.Draw(batch);
-        arena?.Draw(batch);
+        arena?.Draw(batch, showArenaHud);
     }
-    public void DrawEnemies(SpriteBatch batch)
+    public void DrawEnemies(SpriteBatch batch) => DrawEnemies(batch, true);
+
+    public void DrawEnemies(SpriteBatch batch, bool showBossHealth)
     {
         foreach (IGameObject enemy in Enemies.Objects)
         {
-            if (enemy is not IEnemy combatant || !combatant.IsDestroyed)
+            if (enemy is IEnemy { IsDestroyed: true }) continue;
+            if (enemy is Boss boss)
+            {
+                boss.Draw(batch, showBossHealth);
+            }
+            else
             {
                 enemy.Draw(batch);
             }

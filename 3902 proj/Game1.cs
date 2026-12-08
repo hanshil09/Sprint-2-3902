@@ -61,6 +61,10 @@ namespace ArmadilloGame
         private SelfieState selfieState;
         private GalleryState galleryState;
         private RespawnState respawnState;
+        private BossIntroState bossIntroState;
+        private readonly Camera2D bossIntroCamera = new Camera2D(ScreenWidth, ScreenHeight);
+        private Point bossIntroFocus;
+        private bool bossIntroSeen;
         private CampRenderer campRenderer;
         private readonly CheckpointManager checkpoints = new();
 
@@ -376,6 +380,10 @@ namespace ArmadilloGame
             campRenderer = new CampRenderer(Content.Load<Texture2D>("Sprites/armadillo-campfire"));
             respawnState = new RespawnState(GraphicsDevice, DrawActiveGameplay,
                 RestoreCheckpoint, () => { StartGame(); RefreshGameplayController(); });
+            bossIntroState = new BossIntroState(
+                Content.Load<Texture2D>("Sprites/eagle-wanted-poster"),
+                uiFont, BlockSpriteFactory.Instance.CreateDoorSprite(-1, true), ArenaSpriteAtlas.Barrel(),
+                DrawBossIntroWorld, audio.Play, CloseBossIntro, ToggleMute);
 
             shadowRenderer = new ShadowRenderer(
             GraphicsDevice,
@@ -515,7 +523,7 @@ namespace ArmadilloGame
             audio.SetCampCrackleVolume(volume);
         }
 
-        private void CaptureGameplayShadows(Room room, Action<SpriteBatch> drawEnemies, Action<SpriteBatch> drawActors)
+        private void CaptureGameplayShadows(Room room, Matrix view, Action<SpriteBatch> drawEnemies, Action<SpriteBatch> drawActors)
         {
             shadowRenderer.Capture(spriteBatch =>
             {
@@ -533,7 +541,7 @@ namespace ArmadilloGame
 
                 drawEnemies(spriteBatch);
                 drawActors(spriteBatch);
-            }, camera.GetViewMatrix());
+            }, view);
         }
         protected override void Dispose(bool disposing)
         {
@@ -613,26 +621,32 @@ namespace ArmadilloGame
         }
 
         private void DrawGameplayWorld(Room room, Action<SpriteBatch> drawEnemies = null,
-            Action<SpriteBatch> drawActors = null)
+            Action<SpriteBatch> drawActors = null) =>
+            DrawWorldFromCamera(room, camera, drawEnemies, drawActors);
+
+        private void DrawWorldFromCamera(Room room, Camera2D viewCamera, Action<SpriteBatch> drawEnemies,
+            Action<SpriteBatch> drawActors, bool showArenaHud = true)
         {
-            CaptureGameplayShadows(room, drawEnemies ?? room.DrawEnemies, drawActors ?? Player.Draw);
+            Matrix view = viewCamera.GetViewMatrix();
+            Rectangle viewBounds = viewCamera.ViewBounds;
+            CaptureGameplayShadows(room, view, drawEnemies ?? room.DrawEnemies, drawActors ?? Player.Draw);
             GraphicsDevice.Clear(GameplayColor);
 
             // Background
             spriteBatch.Begin(
                 samplerState: SamplerState.PointClamp,
-                transformMatrix: camera.GetViewMatrix());
+                transformMatrix: view);
 
             backgroundRenderer.Draw(
                 spriteBatch,
-                camera.ViewBounds,
+                viewBounds,
                 roomManager.ActiveRoomIndex);
 
             spriteBatch.End();
             cloudRenderer.Draw(
                 spriteBatch,
-                camera.ViewBounds,
-                camera.GetViewMatrix(),
+                viewBounds,
+                view,
                 roomManager.ActiveRoomIndex);
 
             // Shadows
@@ -641,9 +655,9 @@ namespace ArmadilloGame
             // World objects
             spriteBatch.Begin(
                 samplerState: SamplerState.PointClamp,
-                transformMatrix: camera.GetViewMatrix());
+                transformMatrix: view);
 
-            room.Draw(spriteBatch, drawEnemies);
+            room.Draw(spriteBatch, drawEnemies, showArenaHud);
             campRenderer.Draw(spriteBatch, checkpoints.Camp, checkpoints.IsActive);
             barrelStorm.DrawParticles(spriteBatch);
             if (drawActors == null)
@@ -656,12 +670,32 @@ namespace ArmadilloGame
 
             spriteBatch.End();
 
-            mazeFogRenderer.Draw(spriteBatch, room, Player, camera.ViewBounds, camera.GetViewMatrix());
+            mazeFogRenderer.Draw(spriteBatch, room, Player, viewBounds, view);
 
             // Screen effects
             gameplayFilmGrain.Draw(
                 spriteBatch,
                 new Rectangle(0, 0, ScreenWidth, ScreenHeight));
+        }
+
+        private void DrawBossIntroWorld(float focus, float shake, Action<SpriteBatch> drawProps)
+        {
+            Point target = (Vector2.Lerp(PlayerBounds().Center.ToVector2(), bossIntroFocus.ToVector2(), focus)
+                + new Vector2(0, shake)).ToPoint();
+            bossIntroCamera.SnapTo(new Rectangle(target.X, target.Y, 0, 0), ActiveRoom.Level.WorldBounds);
+            DrawWorldFromCamera(ActiveRoom, bossIntroCamera, DrawBossIntroEnemies, Player.Draw, showArenaHud: false);
+            spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: bossIntroCamera.GetViewMatrix());
+            drawProps(spriteBatch);
+            spriteBatch.End();
+        }
+
+        private void DrawBossIntroEnemies(SpriteBatch batch) => ActiveRoom.DrawEnemies(batch, showBossHealth: false);
+
+        private void CloseBossIntro()
+        {
+            SetState(GameState.Gameplay, gameplayState);
+            audio.ResumeMusic();
+            RefreshGameplayController();
         }
         private void DrawAimPreview()
         {
@@ -750,6 +784,7 @@ namespace ArmadilloGame
         private void InitializeGameObjects()
         {
             checkpoints.Reset();
+            bossIntroSeen = false;
             weaponUnlockPopup?.Reset();
             shotgun.Reset();
             selfieNeedsSpace = false;
@@ -1067,6 +1102,29 @@ namespace ArmadilloGame
                 roomManager.ActiveRoom.Level.WorldBounds);
 
             RefreshGameplayController();
+            if (roomManager.ActiveRoomIndex != previousRoomIndex)
+            {
+                TryOpenBossIntro(previousRoomIndex);
+            }
+        }
+
+        private void TryOpenBossIntro(int previousRoomIndex)
+        {
+            if (bossIntroSeen || State != GameState.Gameplay || Player.Health <= 0 ||
+                ActiveRoom.Level.Name != ArenaLayout.RoomName) return;
+
+            foreach (IGameObject enemy in ActiveRoom.Enemies.Objects)
+            {
+                if (enemy is not Boss { IsDefeated: false } boss) continue;
+
+                bossIntroSeen = true;
+                bossIntroFocus = boss.Center.ToPoint();
+                bossIntroState.Open(FindArrivalDoor(previousRoomIndex)?.Bounds, bossIntroFocus,
+                    ActiveRoom.Level.Blocks, ActiveRoom.Level.WorldBounds.Bottom);
+                audio.PauseMusic();
+                SetState(GameState.BossIntro, bossIntroState);
+                return;
+            }
         }
 
         private Door FindArrivalDoor(int fromRoomIndex)

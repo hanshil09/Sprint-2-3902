@@ -547,6 +547,15 @@
 /processorParam:TextureFormat=Color
 /build:Sprites/eagle-boss-atlas.png
 
+#begin Sprites/eagle-wanted-poster.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Sprites/eagle-wanted-poster.png
+
 #begin Sprites/armadillo-campfire.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -581,3 +590,15 @@
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Audio/BoomerangImpact.wav
+
+#begin Audio/EagleIntroCall.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/EagleIntroCall.wav
+
+#begin Audio/PosterTear.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PosterTear.wav

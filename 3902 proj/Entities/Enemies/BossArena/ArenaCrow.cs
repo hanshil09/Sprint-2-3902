@@ -15,8 +15,8 @@ internal sealed class ArenaCrow : IEnemy
     private const double ArrivalWarningSeconds = 0.8;
     private readonly IPlayer target;
     private readonly IReadOnlyList<IBlock> blocks;
-    private readonly ISprite sprite = ArenaSpriteAtlas.Crow();
-    private readonly ISprite flipped = ArenaSpriteAtlas.Crow(SpriteEffects.FlipHorizontally);
+    private readonly ISprite sprite = ExtraEnemySprites.HelperEagle(SpriteEffects.None);
+    private readonly ISprite flipped = ExtraEnemySprites.HelperEagle(SpriteEffects.FlipHorizontally);
     private readonly EnemyFreeze freeze = new EnemyFreeze();
     private int health = 2;
     private double elapsed;

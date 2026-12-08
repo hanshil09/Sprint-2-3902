@@ -41,7 +41,7 @@ internal sealed class BossPresentation
         }
         sprite.Update(time);
     }
-    public void Draw(SpriteBatch batch)
+    public void Draw(SpriteBatch batch, bool showHealth)
     {
         if (boss.IsHidden)
         {
@@ -62,6 +62,8 @@ internal sealed class BossPresentation
             batch.Draw(ArmadilloGame.Sprites.SpriteAtlas.Texture, vertical,
                 ArmadilloGame.Sprites.SpriteAtlas.WhitePixel, Color.OrangeRed);
         }
+        if (!showHealth) return;
+
         Color color = boss.Configuration.NormalHealthColor;
         if (boss.Phase == 3)
         {

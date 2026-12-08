@@ -99,9 +99,11 @@ internal sealed class Boss : IEnemy
         }
         presentation.Update(gameTime);
     }
-    public void Draw(SpriteBatch batch)
+    public void Draw(SpriteBatch batch) => Draw(batch, true);
+
+    public void Draw(SpriteBatch batch, bool showHealth)
     {
-        presentation.Draw(batch);
+        presentation.Draw(batch, showHealth);
         combat.DrawFreeze(batch);
     }
 }
