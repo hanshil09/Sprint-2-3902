@@ -34,16 +34,16 @@ namespace ArmadilloGame.Core
             }
         }
 
-        public static Task<bool> SaveAsync(Texture2D photo)
+        public static Task<bool> SaveAsync(Texture2D photo, bool victory = false)
         {
             // Read the render target on the graphics thread; write the file off that thread.
             using MemoryStream png = new MemoryStream();
             photo.SaveAsPng(png, photo.Width, photo.Height);
             byte[] bytes = png.ToArray();
-            return Task.Run(() => TryWrite(bytes));
+            return Task.Run(() => TryWrite(bytes, victory));
         }
 
-        private static bool TryWrite(byte[] png)
+        private static bool TryWrite(byte[] png, bool victory)
         {
             try
             {
@@ -53,7 +53,8 @@ namespace ArmadilloGame.Core
                 string folder = Path.Combine(profile, "Downloads", FolderName);
                 Directory.CreateDirectory(folder);
                 string timestamp = DateTime.Now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
-                string path = Path.Combine(folder, $"Selfie-{timestamp}.png");
+                string suffix = victory ? "-Victory" : "";
+                string path = Path.Combine(folder, $"Selfie-{timestamp}{suffix}.png");
                 using FileStream output = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
                 output.Write(png);
                 Console.WriteLine($"Selfie saved: {path}");

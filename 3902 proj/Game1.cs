@@ -60,6 +60,10 @@ namespace ArmadilloGame
         private MapState mapState;
         private SelfieState selfieState;
         private GalleryState galleryState;
+        private VictoryState victoryState;
+        private bool galleryFromVictory;
+        private SelfieSpriteFactory selfieSprites;
+        private SelfiePose victoryPose;
         private RespawnState respawnState;
         private BossIntroState bossIntroState;
         private readonly Camera2D bossIntroCamera = new Camera2D(ScreenWidth, ScreenHeight);
@@ -209,14 +213,21 @@ namespace ArmadilloGame
 
         public void OpenGallery()
         {
-            if (gameState != GameState.Gameplay) return;
+            if (gameState is not (GameState.Gameplay or GameState.Victory)) return;
 
+            galleryFromVictory = gameState == GameState.Victory;
             galleryState.Open();
             SetState(GameState.Gallery, galleryState);
         }
 
         public void CloseGallery()
         {
+            if (galleryFromVictory)
+            {
+                SetState(GameState.Victory, victoryState);
+                victoryState.Resume();
+                return;
+            }
             SetState(GameState.Gameplay, gameplayState);
             RefreshGameplayController();
         }
@@ -380,10 +391,14 @@ namespace ArmadilloGame
             campRenderer = new CampRenderer(Content.Load<Texture2D>("Sprites/armadillo-campfire"));
             respawnState = new RespawnState(GraphicsDevice, DrawActiveGameplay,
                 RestoreCheckpoint, () => { StartGame(); RefreshGameplayController(); });
+            Texture2D wantedPoster = Content.Load<Texture2D>("Sprites/eagle-wanted-poster");
             bossIntroState = new BossIntroState(
-                Content.Load<Texture2D>("Sprites/eagle-wanted-poster"),
+                wantedPoster,
                 uiFont, BlockSpriteFactory.Instance.CreateDoorSprite(-1, true), ArenaSpriteAtlas.Barrel(),
                 DrawBossIntroWorld, audio.Play, CloseBossIntro, ToggleMute);
+            victoryState = new VictoryState(GraphicsDevice, wantedPoster, uiFontLarge,
+                new Point(ScreenWidth, ScreenHeight), DrawVictoryWorld, ResetGame, Exit, ToggleMute,
+                OpenGallery, () => audio.Play(GameSound.Victory), audio.PlayShutter);
 
             shadowRenderer = new ShadowRenderer(
             GraphicsDevice,
@@ -418,10 +433,11 @@ namespace ArmadilloGame
                     menuState.Open();
                 });
 
+            selfieSprites = new SelfieSpriteFactory(Content);
             selfieState = new SelfieState(
                 new SelfieScreen(
                     GraphicsDevice,
-                    new SelfieSpriteFactory(Content),
+                    selfieSprites,
                     controlsOverlay,
                     ScreenWidth,
                     ScreenHeight,
@@ -554,6 +570,7 @@ namespace ArmadilloGame
                 galleryState?.Dispose();
                 titleScreenState?.Dispose();
                 respawnState?.Dispose();
+                victoryState?.Dispose();
 
                 // Rendering
                 shadowRenderer?.Dispose();
@@ -579,9 +596,7 @@ namespace ArmadilloGame
         protected override void Draw(GameTime gameTime)
 {
     // Title and menu screens render directly at window resolution.
-    if (State == GameState.StartMenu ||
-        State == GameState.GameOver ||
-        State == GameState.Victory)
+    if (State == GameState.StartMenu || State == GameState.GameOver)
     {
         GraphicsDevice.SetRenderTarget(null);
         GraphicsDevice.Clear(Color.Black);
@@ -683,13 +698,22 @@ namespace ArmadilloGame
             Point target = (Vector2.Lerp(PlayerBounds().Center.ToVector2(), bossIntroFocus.ToVector2(), focus)
                 + new Vector2(0, shake)).ToPoint();
             bossIntroCamera.SnapTo(new Rectangle(target.X, target.Y, 0, 0), ActiveRoom.Level.WorldBounds);
-            DrawWorldFromCamera(ActiveRoom, bossIntroCamera, DrawBossIntroEnemies, Player.Draw, showArenaHud: false);
+            DrawWorldFromCamera(ActiveRoom, bossIntroCamera, DrawEnemiesWithoutBossHealth, Player.Draw, showArenaHud: false);
             spriteBatch.Begin(samplerState: SamplerState.PointClamp, transformMatrix: bossIntroCamera.GetViewMatrix());
             drawProps(spriteBatch);
             spriteBatch.End();
         }
 
-        private void DrawBossIntroEnemies(SpriteBatch batch) => ActiveRoom.DrawEnemies(batch, showBossHealth: false);
+        private void DrawEnemiesWithoutBossHealth(SpriteBatch batch) => ActiveRoom.DrawEnemies(batch, showBossHealth: false);
+
+        private void DrawVictoryWorld() =>
+            DrawWorldFromCamera(ActiveRoom, camera, DrawEnemiesWithoutBossHealth, DrawVictoryPose, showArenaHud: false);
+
+        private void DrawVictoryPose(SpriteBatch batch)
+        {
+            Rectangle player = PlayerBounds();
+            victoryPose.Draw(batch, new Point(player.Center.X, player.Bottom));
+        }
 
         private void CloseBossIntro()
         {
@@ -977,7 +1001,7 @@ namespace ArmadilloGame
             {
                 EndGame(
                     GameState.Victory,
-                    "Mission Complete - R to play again, Q to quit");
+                    "Bounty Claimed - P for victory photo, R to play again");
             }
         }
 
@@ -987,15 +1011,19 @@ namespace ArmadilloGame
 
             audio.StopMusic();
 
-            audio.Play(
-                endState == GameState.Victory
-                    ? GameSound.Victory
-                    : GameSound.Defeat);
-
-            SetState(endState, menuState);
-
             Window.Title = title;
+            if (endState == GameState.Victory)
+            {
+                Rectangle playerBounds = PlayerBounds();
+                camera.SnapTo(playerBounds, ActiveRoom.Level.WorldBounds);
+                victoryPose = selfieSprites.CreatePlayer(Player.IsInBallForm, Player.Facing == Direction.Left);
+                victoryState.Open(Player.Inventory.EnergonCount, playerBounds.Center.X - camera.ViewBounds.Left);
+                SetState(GameState.Victory, victoryState);
+                return;
+            }
 
+            audio.Play(GameSound.Defeat);
+            SetState(endState, menuState);
             menuState.Open();
         }
 

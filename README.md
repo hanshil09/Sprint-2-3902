@@ -10,6 +10,7 @@ A Wild West themed platformer built with C# and MonoGame. Explore connected room
 - **More enemies:** Mushroom, evil plant, and slug enemies in the final boss room.
 - **HUD and menus:** The four-slot panel shows the equipped weapon, medkits, shields, and Energon. Item slots update as you collect or use items. The Tab menu previews rooms and lets you select a weapon.
 - **Selfie mode:** Take pictures in the game and view them in the photo gallery.
+- **Victory finale:** Reach the beacon after defeating the eagle to claim the bounty. Press P or click the victory photo button to save a commemorative shot, then F3 to open the gallery.
 
 ## How to run
 
