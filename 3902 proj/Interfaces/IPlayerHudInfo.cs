@@ -9,5 +9,7 @@ namespace ArmadilloGame.Interfaces
         int KeyCount { get; }
 
         PlayerInventoryView Inventory { get; }
+        int WeaponAmmo(WeaponKind kind);
+        bool WeaponHasUnlimitedAmmo(WeaponKind kind);
     }
 }

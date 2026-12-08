@@ -61,8 +61,6 @@ namespace ArmadilloGame.Interfaces
 
         // Weapon loadout: unlock state, ammo, and firing the selected weapon.
         bool IsWeaponUnlocked(WeaponKind kind);
-        int WeaponAmmo(WeaponKind kind);
-        bool WeaponHasUnlimitedAmmo(WeaponKind kind);
         void UnlockWeapon(WeaponKind kind);
         void AddWeaponAmmo(WeaponKind kind, int amount);
         void UnlockAllWeapons();

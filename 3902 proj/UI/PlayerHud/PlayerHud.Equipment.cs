@@ -17,6 +17,11 @@ internal sealed partial class PlayerHud
         DrawSlot(spriteBatch, equipped, new Color(45, 45, 45), SelectedColor, true);
         DrawSlotIcon(spriteBatch, equipped, weapons.SelectedPreview);
         DrawSlotKey(spriteBatch, equipped, (weapons.SelectedIndex + 1).ToString(CultureInfo.InvariantCulture), SelectedColor);
+        WeaponKind equippedWeapon = weapons.SelectedKind;
+        string ammo = player.WeaponHasUnlimitedAmmo(equippedWeapon)
+            ? "INF"
+            : player.WeaponAmmo(equippedWeapon).ToString(CultureInfo.InvariantCulture);
+        DrawSlotCount(spriteBatch, equipped, ammo);
 
         PlayerInventoryView inventory = player.Inventory;
         DrawInventorySlot(spriteBatch, EquipmentSlot(1), medkitIcon, inventory.MedkitCount, "MEDKIT", "C");
@@ -35,7 +40,7 @@ internal sealed partial class PlayerHud
         if (count > 0)
         {
             DrawSlotIcon(spriteBatch, slot, icon);
-            DrawStackCount(spriteBatch, slot, count);
+            DrawSlotCount(spriteBatch, slot, count.ToString(CultureInfo.InvariantCulture));
         }
         else
         {
@@ -56,10 +61,9 @@ internal sealed partial class PlayerHud
     private void DrawSlotKey(SpriteBatch spriteBatch, Rectangle slot, string key, Color color) =>
         DrawText(spriteBatch, key, slot.Right - 10, slot.Y + 2, color, 0.32f);
 
-    private void DrawStackCount(SpriteBatch spriteBatch, Rectangle slot, int count)
+    private void DrawSlotCount(SpriteBatch spriteBatch, Rectangle slot, string text)
     {
         const float scale = 0.46f;
-        string text = count.ToString(CultureInfo.InvariantCulture);
         Vector2 size = font.MeasureString(text) * (scale * FontSupersample);
         int x = slot.Right - (int)System.MathF.Ceiling(size.X) - 4;
         int y = slot.Bottom - (int)System.MathF.Ceiling(size.Y) - 3;
