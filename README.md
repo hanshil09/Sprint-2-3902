@@ -105,6 +105,18 @@ Each command prints PASS results and stops if a check fails. These automated che
 - [Sprint 5 code reviews](Documentation/CodeReviews/sprint5%20code%20review/)
 - [Regression check commands](RegressionChecks/README.md)
 
+## Sprint 5 burndown
+
+![Sprint 5 burndown showing recorded commits remaining and an ideal pace from November 17 to December 9](Documentation/Sprint5-Burndown.png)
+
+The chart uses GitHub commit activity as a proxy for sprint progress. The dashed line shows an even pace, and the solid line tracks how many commits from the snapshot had yet to be recorded by each date.
+
+- **November 17–23.** We updated the room layouts, added mouse aiming and selectable weapons, and redesigned the title screen and HUD. We also added shadows, film grain, and new title and door sounds.
+- **November 24–December 2.** We added campfire checkpoints, improved selfie placement, and built the staged eagle fight and climbing route. We also fixed room transitions, widened a tight platform gap, and cleaned up the room parser and collision code.
+- **December 7–9.** The final drop from 23 to zero includes the boss intro, victory screen and photo, Energon autopilot, outfit selection, ammo display, and weapon unlock tutorials. It also includes the Crate Workshop fog, shotgun display fix, Game1 integration fixes, regression checks, and sprint documentation.
+
+The line stayed flat between the December 2 and December 6 snapshots. The final drop shows when the last batch of commits was recorded. Zero means the chart has counted every commit in the snapshot. The chart measures commit activity, so it gives no estimate of hours worked or tasks remaining.
+
 ## Credits
 
 Title music: ["Bama Country" by Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100359), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
