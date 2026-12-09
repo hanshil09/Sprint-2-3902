@@ -5,6 +5,7 @@ A Wild West themed platformer built with C# and MonoGame. Explore connected room
 ## Sprint 5 features
 
 - **Shooting and inventory:** Mouse aiming, selectable weapons, ammo pickups, medkits, and shields.
+- **Energon autopilot:** Three charges are available per run in Brick Stairway, Stone Switchbacks, and Burning Canyon. Spend one in standing form to aim and attack automatically for 2.5 seconds using your current weapon and ammo.
 - **Campfire checkpoints:** Activate a camp to save a respawn point during the current run.
 - **Final boss:** A Wanted poster cutscene introduces the eagle on your first entry to Burning Canyon. Press Enter or Escape to skip it. The staged fight features falling barrels, smaller eagle helpers, and platforms for climbing higher in the arena.
 - **More enemies:** Mushroom, evil plant, and slug enemies in the final boss room.
@@ -35,6 +36,7 @@ Press Enter to move through the start screens and begin playing.
 | 1 / 2 / 3 / 4 | Select boomerang / pistol / shotgun / molotov |
 | C | Use a medkit |
 | V | Use a shield |
+| G | Spend one Energon charge to activate autopilot |
 | F | Activate a nearby campfire |
 | J | Air boost in the boss room; land to recharge |
 | Tab | Open or close the room preview and weapon menu |

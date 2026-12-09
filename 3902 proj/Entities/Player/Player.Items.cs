@@ -22,6 +22,7 @@ internal partial class Player
     }
 
     public bool TryAddItem(ItemKind kind) => inventory.TryCollect(kind, health);
+    public bool TryUseEnergon() => inventory.TryUseEnergon();
 
     public bool UseMedkit()
     {

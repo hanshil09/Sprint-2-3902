@@ -233,6 +233,7 @@ sealed class StubPlayer : IPlayer
     public bool FireMolotov(float charge) => false;
     public bool MovementLocked { get; set; }
     public bool TryUseKey() => false;
+    public bool TryUseEnergon() => false;
     public void Move(Direction direction) { }
     public void Jump() { }
     public void Shoot(bool angled) { }

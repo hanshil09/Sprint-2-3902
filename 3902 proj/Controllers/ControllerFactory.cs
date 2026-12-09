@@ -20,15 +20,13 @@ namespace ArmadilloGame.Controllers
             KeyboardController keyboardController = new KeyboardController();
             keyboardController.RegisterSinglePressCommand(Keys.Tab, new GameActionCommand(game.OpenMap));
             keyboardController.RegisterSinglePressCommand(Keys.F, new GameActionCommand(game.ActivateCamp));
+            keyboardController.RegisterSinglePressCommand(Keys.G, new GameActionCommand(game.ActivateEnergon));
             RegisterMovementCommands(keyboardController, player);
             keyboardController.RegisterSinglePressCommand(Keys.X, new GameActionCommand(game.RecallBoomerang));
-            keyboardController.RegisterSinglePressCommand(Keys.M, new ToggleMuteCommand(game));
+            RegisterSystemCommands(keyboardController, game);
             RegisterWeaponCommands(keyboardController, game);
             keyboardController.RegisterSinglePressCommand(Keys.F1, new ToggleHelpCommand(game));
             keyboardController.RegisterSinglePressCommand(Keys.H, new ToggleHelpCommand(game));
-            keyboardController.RegisterSinglePressCommand(Keys.R, new ResetGameCommand(game));
-            keyboardController.RegisterSinglePressCommand(Keys.Q, new QuitCommand(game));
-            keyboardController.RegisterSinglePressCommand(Keys.Escape, new QuitCommand(game));
             // ` (backtick/tilde) toggles the dev-only keys so they do not clutter normal play.
             keyboardController.RegisterSinglePressCommand(Keys.OemTilde, new GameActionCommand(game.ToggleDevMode));
 
@@ -38,6 +36,20 @@ namespace ArmadilloGame.Controllers
                 new RoomNavigationCommand(game, true));
 
             return new CompositeController(keyboardController, mouseController);
+        }
+
+        public static IController CreateAutopilotController(Game1 game)
+        {
+            var keyboard = new KeyboardController();
+            RegisterSystemCommands(keyboard, game);
+            return keyboard;
+        }
+
+        private static void RegisterSystemCommands(KeyboardController keyboard, Game1 game)
+        {
+            keyboard.RegisterSinglePressCommand(Keys.M, new ToggleMuteCommand(game));
+            keyboard.RegisterSinglePressCommand(Keys.R, new ResetGameCommand(game));
+            keyboard.RegisterSinglePressCommand(new QuitCommand(game), Keys.Q, Keys.Escape);
         }
 
         // Dev-only shortcuts (object cycling, room skipping, self-damage), gated behind dev mode.

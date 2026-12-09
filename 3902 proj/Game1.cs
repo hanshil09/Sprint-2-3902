@@ -71,6 +71,8 @@ namespace ArmadilloGame
         private bool bossIntroSeen;
         private CampRenderer campRenderer;
         private readonly CheckpointManager checkpoints = new();
+        private readonly EnergonAutopilot autopilot = new();
+        private IController autopilotSystemController;
 
         // Gameplay systems
         private readonly RoomFactory roomFactory = new(
@@ -164,6 +166,17 @@ namespace ArmadilloGame
             }
         }
 
+        public void ActivateEnergon()
+        {
+            if (State != GameState.Gameplay || shotgun.Active || weaponUnlockPopup.IsOpen) return;
+            if (!autopilot.TryStart(Player, weapons.SelectedKind, ActiveRoom, camera.ViewBounds)) return;
+
+            weapons.CancelFire();
+            lastFirePhase = FirePhase.Up;
+            autopilotSystemController = ControllerFactory.CreateAutopilotController(this);
+            audio.Play(GameSound.Item);
+        }
+
         public void ReturnToCamp()
         {
             if (State != GameState.GameOver || !checkpoints.ActiveRoom.HasValue) return;
@@ -193,7 +206,7 @@ namespace ArmadilloGame
 
         public void OpenSelfie()
         {
-            if (gameState != GameState.Gameplay) return;
+            if (gameState != GameState.Gameplay || autopilot.Active) return;
 
             selfieNeedsSpace = !selfieState.Open(
                 ActiveRoom,
@@ -213,7 +226,7 @@ namespace ArmadilloGame
 
         public void OpenGallery()
         {
-            if (gameState is not (GameState.Gameplay or GameState.Victory)) return;
+            if (autopilot.Active || gameState is not (GameState.Gameplay or GameState.Victory)) return;
 
             galleryFromVictory = gameState == GameState.Victory;
             galleryState.Open();
@@ -234,7 +247,7 @@ namespace ArmadilloGame
 
         public void OpenMap()
         {
-            if (gameState == GameState.Gameplay)
+            if (gameState == GameState.Gameplay && !autopilot.Active)
             {
                 mapState.Open(roomManager.ActiveRoomIndex);
                 SetState(GameState.RoomMap, mapState);
@@ -258,7 +271,7 @@ namespace ArmadilloGame
         // Routes the left mouse button's fire phase to the equipped weapon each frame.
         public void HandleFire(Controllers.FirePhase phase)
         {
-            if (gameState == GameState.Gameplay)
+            if (gameState == GameState.Gameplay && !autopilot.Active)
             {
                 lastFirePhase = phase;
                 weapons.SetFirePhase(phase);
@@ -268,7 +281,7 @@ namespace ArmadilloGame
         // Equips weapon slot 0-3 when its weapon is unlocked.
         public void SelectWeapon(int index)
         {
-            if (gameState == GameState.Gameplay)
+            if (gameState == GameState.Gameplay && !autopilot.Active)
             {
                 weapons.Select(index, Player);
             }
@@ -724,8 +737,9 @@ namespace ArmadilloGame
         private void DrawAimPreview()
         {
             bool active = lastFirePhase == Controllers.FirePhase.Pressed
-                || lastFirePhase == Controllers.FirePhase.Held;
-            aimPreview.Draw(spriteBatch, Player, weapons.SelectedKind, weapons.MolotovCharge, active, IsAimPointBlocked);
+                || lastFirePhase == Controllers.FirePhase.Held || autopilot.Active;
+            float molotovCharge = autopilot.Active ? 1f : weapons.MolotovCharge;
+            aimPreview.Draw(spriteBatch, Player, weapons.SelectedKind, molotovCharge, active, IsAimPointBlocked);
         }
 
         // True when a world point sits inside a solid block or a live enemy; the aim guide stops there.
@@ -779,6 +793,7 @@ namespace ArmadilloGame
                 spriteBatch,
                 "F3: Gallery",
                 728, 100, false);
+            controlsOverlay.DrawSmallText(spriteBatch, autopilot.Status, 728, 114, autopilot.Active);
 
             if (roomManager.ActiveRoomIndex == 0 &&
                 room.Level.HasIntactReinforcedCrate)
@@ -808,6 +823,7 @@ namespace ArmadilloGame
         private void InitializeGameObjects()
         {
             checkpoints.Reset();
+            autopilot.Reset();
             bossIntroSeen = false;
             weaponUnlockPopup?.Reset();
             shotgun.Reset();
@@ -877,11 +893,14 @@ namespace ArmadilloGame
 
         private void UpdateGameplayFrame(GameTime gameTime)
         {
-            gameplayController.Update();
-
-            if (devMode)
+            if (autopilot.Active)
             {
-                devController.Update();
+                autopilotSystemController.Update();
+            }
+            else
+            {
+                gameplayController.Update();
+                if (devMode && !autopilot.Active) devController.Update();
             }
 
             if (State == GameState.Gameplay && !shotgun.Active)
@@ -908,11 +927,17 @@ namespace ArmadilloGame
         {
             Room activeRoom = roomManager.ActiveRoom;
 
-            // Point the player's aim at the mouse before anything reads it this frame.
-            Player.SetAimTarget(AimWorldPosition());
-
-            // Advance the equipped weapon's fire behavior (windup, charge, autofire).
-            weapons.Update(Player, gameTime);
+            bool hadAutopilot = autopilot.Active;
+            autopilot.Update(Player, activeRoom, camera.ViewBounds, gameTime);
+            if (hadAutopilot)
+            {
+                if (!autopilot.Active) RefreshGameplayController();
+            }
+            else
+            {
+                Player.SetAimTarget(AimWorldPosition());
+                weapons.Update(Player, gameTime);
+            }
 
             activeRoom.Update(gameTime);
             if (checkpoints.Update(gameTime)) audio.Play(GameSound.CampSaved);
@@ -1007,6 +1032,7 @@ namespace ArmadilloGame
 
         private void EndGame(GameState endState, string title)
         {
+            autopilot.Reset();
             barrelStorm.CancelRoomEffect();
 
             audio.StopMusic();
@@ -1017,7 +1043,7 @@ namespace ArmadilloGame
                 Rectangle playerBounds = PlayerBounds();
                 camera.SnapTo(playerBounds, ActiveRoom.Level.WorldBounds);
                 victoryPose = selfieSprites.CreatePlayer(Player.IsInBallForm, Player.Facing == Direction.Left);
-                victoryState.Open(Player.Inventory.EnergonCount, playerBounds.Center.X - camera.ViewBounds.Left);
+                victoryState.Open(Player.Inventory.EnergonCollected, playerBounds.Center.X - camera.ViewBounds.Left);
                 SetState(GameState.Victory, victoryState);
                 return;
             }
@@ -1112,6 +1138,7 @@ namespace ArmadilloGame
 
             if (roomManager.ActiveRoomIndex != previousRoomIndex)
             {
+                autopilot.Reset();
                 doorReentryGuard.Arm(FindArrivalDoor(previousRoomIndex), PlayerBounds());
             }
 

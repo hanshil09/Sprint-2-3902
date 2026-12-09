@@ -53,6 +53,7 @@ namespace ArmadilloGame.Interfaces
         bool UseMedkit();
 
         bool UseShield();
+        bool TryUseEnergon();
 
         bool UseShotgunCall();
 

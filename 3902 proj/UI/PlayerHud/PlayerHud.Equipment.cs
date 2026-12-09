@@ -26,7 +26,7 @@ internal sealed partial class PlayerHud
         PlayerInventoryView inventory = player.Inventory;
         DrawInventorySlot(spriteBatch, EquipmentSlot(1), medkitIcon, inventory.MedkitCount, "MEDKIT", "C");
         DrawInventorySlot(spriteBatch, EquipmentSlot(2), shieldIcon, inventory.ShieldCount, "SHIELD", "V");
-        DrawInventorySlot(spriteBatch, EquipmentSlot(3), energonIcon, inventory.EnergonCount, "ENERGON");
+        DrawInventorySlot(spriteBatch, EquipmentSlot(3), energonIcon, inventory.EnergonCount, "ENERGON", "G");
     }
 
     private static Rectangle EquipmentSlot(int index) =>

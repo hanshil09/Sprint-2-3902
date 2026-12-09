@@ -51,6 +51,7 @@ namespace ArmadilloGame.Entities
         public virtual bool TryAddItem(ItemKind kind) => Inner.TryAddItem(kind);
         public virtual bool UseMedkit() => Inner.UseMedkit();
         public virtual bool UseShield() => Inner.UseShield();
+        public virtual bool TryUseEnergon() => Inner.TryUseEnergon();
         public virtual bool UseShotgunCall() => Inner.UseShotgunCall();
         public virtual bool FireShotgun(bool aimUp = false) => Inner.FireShotgun(aimUp);
         //public virtual bool FirePistol() => Inner.FirePistol();

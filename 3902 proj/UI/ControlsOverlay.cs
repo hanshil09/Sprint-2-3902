@@ -60,7 +60,7 @@ namespace ArmadilloGame.UI
             DrawText(spriteBatch, MenuTitle(screen), left + 30, top + 20, HeadingColor, 1.5f);
             if (screen == GameState.Victory)
             {
-                DrawText(spriteBatch, $"The Warlord is defeated and the beacon is lit. Energon collected: {player.Inventory.EnergonCount}", left + 30, top + 54, PowerColor, 0.52f);
+                DrawText(spriteBatch, $"The Warlord is defeated and the beacon is lit. Energon collected: {player.Inventory.EnergonCollected}", left + 30, top + 54, PowerColor, 0.52f);
             }
             DrawText(spriteBatch,
                 "Climb to the GOLD exit. Defeat the boss in the last room, then touch the beacon.",
@@ -177,12 +177,12 @@ namespace ArmadilloGame.UI
             DrawHelpLine(spriteBatch, "MOVE", "A / D or arrows    W / UP / SPACE jump    SHIFT ball form", 151);
             DrawHelpLine(spriteBatch, "WEAPONS", "1 boomerang   2 pistol   3 shotgun   4 molotov", 179);
             DrawHelpLine(spriteBatch, "FIRE", "LEFT CLICK fires   X recalls the boomerang", 207);
-            DrawHelpLine(spriteBatch, "ITEMS", "C medkit (full heal)    V shield (10 seconds, any form)", 235);
+            DrawHelpLine(spriteBatch, "ITEMS", "C medkit   V shield   G Energon autopilot (standing form)", 235);
             DrawHelpLine(spriteBatch, "STATUS", $"Medkits {player.Inventory.MedkitCount}   Shields {player.Inventory.ShieldCount}   Energon {player.Inventory.EnergonCount}", 263);
             DrawHelpLine(spriteBatch, "SYSTEM", "TAB map / loadout   M mute   F2 selfie   F3 gallery", 291);
             DrawHelpLine(spriteBatch, "DEV", "` toggles dev testing keys", 319);
-            DrawHelpLine(spriteBatch, "CRATES", "Green: Health   Gold: Energon   Orange-red: Morph Ball bomb", 347);
-            DrawHelpLine(spriteBatch, "CRATES", "Metal cases: roll into them   Green / gold: shoot or bomb", 375);
+            DrawHelpLine(spriteBatch, "CRATES", "Green: Health   Red: Energon   Orange-red: Morph Ball bomb", 347);
+            DrawHelpLine(spriteBatch, "CRATES", "Roll into metal cases   Shoot or bomb ordinary crates", 375);
             DrawHelpLine(spriteBatch, "GOAL", objective, 403);
         }
 

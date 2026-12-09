@@ -9,6 +9,7 @@ namespace ArmadilloGame.Core
     {
         // Bombs are unlimited; each Bomb Pack makes the explosion bigger, up to this level.
         public const int MaximumBombLevel = 3;
+        public const int MaximumEnergonPerRun = 3;
 
         private readonly Dictionary<ItemKind, Action> collectActions;
 
@@ -19,7 +20,7 @@ namespace ArmadilloGame.Core
                 [ItemKind.Medkit] = () => MedkitCount++,
                 [ItemKind.Shield] = () => ShieldCount++,
                 [ItemKind.ShieldBattery] = () => ShieldCount++,
-                [ItemKind.Energon] = () => EnergonCount++,
+                [ItemKind.Energon] = CollectEnergon,
                 [ItemKind.Key] = () => KeyCount++,
                 [ItemKind.PistolAmmo] = () => PistolAmmo = PistolAmmo + 10,
                 [ItemKind.ShotgunAmmo] = () => ShotgunAmmo = ShotgunAmmo + 3,
@@ -29,7 +30,7 @@ namespace ArmadilloGame.Core
         }
 
         public PlayerInventoryView View => new PlayerInventoryView(MedkitCount, ShieldCount, BombLevel, EnergonCount,
-            HasShotgunCall, PistolAmmo, ShotgunAmmo);
+            HasShotgunCall, PistolAmmo, ShotgunAmmo, EnergonCollected);
 
         public int MedkitCount { get; private set; }
 
@@ -38,6 +39,7 @@ namespace ArmadilloGame.Core
         public int BombLevel { get; private set; }
 
         public int EnergonCount { get; private set; }
+        public int EnergonCollected { get; private set; }
 
         public int KeyCount { get; private set; }
 
@@ -76,6 +78,10 @@ namespace ArmadilloGame.Core
                 return false;
             }
             if (kind == ItemKind.BombPack && BombLevel == MaximumBombLevel)
+            {
+                return false;
+            }
+            if (kind == ItemKind.Energon && EnergonCollected >= MaximumEnergonPerRun)
             {
                 return false;
             }
@@ -125,6 +131,13 @@ namespace ArmadilloGame.Core
         // Consumes one key to open a locked door; returns false when the player has none.
         public bool TryUseKey() => TryUse(KeyCount, () => KeyCount--);
 
+        public bool TryUseEnergon() => TryUse(EnergonCount, () => EnergonCount--);
+
+        private void CollectEnergon()
+        {
+            EnergonCount++;
+            EnergonCollected++;
+        }
 
         private static bool TryUse(int count, Action consume)
         {

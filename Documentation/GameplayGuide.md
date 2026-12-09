@@ -86,7 +86,7 @@ Health and maximum health start at 100. Touch pickups to collect them.
 | Shield Battery | Adds one stored shield charge, used with 4 for five seconds of protection. |
 | Spark Core | Grants eight seconds of invincibility. |
 | Turbo Boost | Grants six seconds of faster movement. |
-| Energon | Increases the collected Energon count. |
+| Energon | Adds one autopilot charge. Press G in standing form to spend it and fight automatically for 2.5 seconds with your equipped weapon. There are three charges per run. |
 | Bomb Pack | Increases bomb blast size, up to upgrade level 3. |
 | Max Health Up | Raises maximum health by 20, up to 200, and fully heals. |
 
@@ -108,9 +108,9 @@ bomb explosions; red hazards damage the player on contact. Orange-red Morph
 Ball crates only break when a bomb is dropped in vehicle (Morph Ball) form.
 Touching them or shooting them does not break them.
 
-Crate Workshop includes green supply crates containing one Health Cell and
-gold supply crates containing one Energon pickup, plus an orange-red crate
-containing a Bomb Pack. Destroy a supply crate, then touch its released pickup.
+Green supply crates contain a Health Cell, red supply crates contain Energon,
+and orange-red Morph Ball crates contain a Bomb Pack. Break a supply crate,
+then touch its released pickup.
 An opened crate cannot be farmed by revisiting the room. Plain crates remain
 empty. Room files use `H` for Health Cell crates, `E` for Energon crates, `Q`
 for a Morph Ball-only Bomb Pack crate, and `C` for empty crates. See
@@ -118,10 +118,9 @@ supply crates.
 
 The lowercase `q` tile is a locked door to room 5; uppercase `Q` is the Morph Ball crate.
 
-Blue and purple reinforced crates resist shots and bombs. Press Space to transform, then
-roll into one from either side. Level 1 has a fixed tutorial crate (`R`) that
-drops Energon. Crate Workshop reinforces one of its existing supported supply
-crates per new game; it keeps its original pickup and the same spot on revisits.
+Reinforced crates have metal bands and resist shots and bombs. Press Shift to
+transform, then roll into one from either side. Stone Switchbacks contains a
+reinforced red Energon crate (`R`).
 
 ## Crumbling platforms
 

@@ -1,5 +1,11 @@
 using ArmadilloGame.Core;
 
+if (args.Contains("--energon"))
+{
+    EnergonChecks.Run();
+    return;
+}
+
 if (args.Contains("--boomerang-bounces"))
 {
     BoomerangBounceChecks.Run();
