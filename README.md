@@ -4,8 +4,8 @@ A Wild West themed platformer built with C# and MonoGame. Explore connected room
 
 ## Sprint 5 features
 
-- **Shooting and inventory:** Mouse aiming, selectable weapons, ammo pickups, medkits, and shields.
-- **Energon autopilot:** Three charges are available per run in Brick Stairway, Stone Switchbacks, and Burning Canyon. Spend one in standing form to aim and attack automatically for 2.5 seconds using your current weapon and ammo.
+- **Shooting and inventory:** Mouse aiming, selectable weapons, ammo pickups, medkits, and shields. The held shotgun sprite appears only when the shotgun is equipped and loaded.
+- **Energon autopilot:** You can collect up to three charges per run from sources in Brick Stairway, Stone Switchbacks, and Burning Canyon. Spend one in standing form to aim and attack automatically for 2.5 seconds using your current weapon and ammo.
 - **Campfire checkpoints:** Activate a camp to save a respawn point during the current run.
 - **Final boss:** A Wanted poster cutscene introduces the eagle on your first entry to Burning Canyon. Press Enter or Escape to skip it. The staged fight features falling barrels, smaller eagle helpers, and platforms for climbing higher in the arena.
 - **More enemies:** Mushroom, evil plant, and slug enemies in the final boss room.
@@ -21,7 +21,7 @@ Install the .NET 9 SDK. Open a terminal in the repository folder and run:
 dotnet run --project "3902 proj/3902 proj.csproj"
 ```
 
-Press Enter to open the outfit screen. Click either arrow or press Left or Right to choose Default, Blue, or Black & White, then start the game.
+Press Enter to open the outfit screen. Click either arrow or press Left or Right to choose Classic, Blue, or Black & White, then start the game. The campaign starts in Command Hub.
 
 ## Controls
 
@@ -71,6 +71,8 @@ Press Enter to open the outfit screen. Click either arrow or press Left or Right
 
 We use .NET code analyzers to find code quality issues and automated regression checks to check game behavior. Analyzer findings, fixes, and suppression reasons are documented separately.
 
+Commit `69c44c3` aligns `Game1.cs` with the current rendering, HUD, weapon unlock, and cutscene APIs. The regression commands below cover the current campaign.
+
 Run the code analyzer with the game closed:
 
 ```powershell
@@ -98,6 +100,7 @@ dotnet run --project RegressionChecks -- --crate-colors
 Each command prints PASS results and stops if a check fails. These automated checks support manual gameplay testing. The older `--crumbling` suite currently fails its randomized-layout check because randomized crumbling-platform placement is disabled.
 
 - [Analyzer results](Documentation/CodeAnalyzer/Sprint5-Results.md)
+- [Gameplay guide](Documentation/GameplayGuide.md)
 - [Code quality changes](Documentation/CodeQuality/Sprint5-CodeQuality.md)
 - [Sprint 5 code reviews](Documentation/CodeReviews/sprint5%20code%20review/)
 - [Regression check commands](RegressionChecks/README.md)

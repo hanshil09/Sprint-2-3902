@@ -85,7 +85,7 @@ Health and maximum health start at 100. Touch pickups to collect them.
 | Shield Battery | Adds one stored shield charge, used with 4 for five seconds of protection. |
 | Spark Core | Grants eight seconds of invincibility. |
 | Turbo Boost | Grants six seconds of faster movement. |
-| Energon | Adds one autopilot charge. Press G in standing form to spend it and fight automatically for 2.5 seconds with your equipped weapon. There are three charges per run. |
+| Energon | Adds one autopilot charge, up to three collected per run. Sources are in Brick Stairway, Stone Switchbacks, and Burning Canyon. Press G in standing form to spend a charge and fight automatically for 2.5 seconds with your equipped weapon and ammo. |
 | Bomb Pack | Increases bomb blast size, up to upgrade level 3. |
 | Max Health Up | Raises maximum health by 20, up to 200, and fully heals. |
 

@@ -22,7 +22,7 @@ The three resource suppressions are in `3902 proj/Properties/ResourceOwnershipSu
 The Strict rebuild passed with **0 warnings and 0 errors**.
 Two findings were removed through code changes. Four were addressed with narrow, documented suppressions, as allowed by the Sprint 5 requirements.
 
-The existing HUD and arsenal methods were grouped into small partial files under `UI/PlayerHud` and `Entities/Player/Arsenal`. Each changed C# file stays under 120 lines. The drawing and weapon behavior remain the same.
+The existing HUD and arsenal methods were grouped into small partial files under `UI/PlayerHud` and `Entities/Player/Arsenal`. Each C# file changed in that cleanup stayed under 120 lines. The drawing and weapon behavior remained the same.
 
 ## December 9, 2026 - Four new findings fixed
 

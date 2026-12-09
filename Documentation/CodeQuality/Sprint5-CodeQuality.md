@@ -1,5 +1,12 @@
 # Sprint 5 code quality changes
 
+## Game1 integration and shotgun display — December 9, 2026
+
+Commit `69c44c3` updated `Game1.cs` to match the current room renderer, weapon unlock popup, gameplay HUD callback, aim preview, and cutscene APIs. `BossIntroState` supplies the eagle's focus point, and `VictoryState` owns the player's photo pose. The held shotgun sprite is drawn only when the loaded shotgun is equipped.
+
+Release and Strict builds passed with zero warnings and errors on `69c44c3`. The boss-stage, checkpoint, door-interaction, selfie, and outfit regression suites also passed.
+
+
 ## Eagle boss arena
 
 | File or folder | What changed and why it helps |
