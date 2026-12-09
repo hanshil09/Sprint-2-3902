@@ -1,0 +1,73 @@
+READABILITY REVIEW
+
+Author of Review: Arav Bhagat
+Date of Review: 12-09-2026
+Sprint Number: 5
+Files Being Reviewed: WeaponUnlockPopup.cs, WeaponUnlockPopup.Animation.cs,
+WeaponUnlockPopup.Drawing.cs, WeaponUnlockPopup.Panels.cs (3902 proj/UI)
+Author of File(s): Hanshil
+
+General Notes:
+The popup split reads well. The main file owns the queue, input and open/close
+state, Animation handles loading and drawing the tutorial frames, Drawing lays out
+the panel, and Panels holds the bounds math and the rounded-panel helper, so each
+file does one job. The Show/OpenNext queue is easy to follow: Show enqueues a
+weapon and only opens if nothing is up, OpenNext pulls the next one, so stacked
+unlocks play one at a time without extra state. The per-weapon text block in
+Drawing (headline, description, equip) is a single place to read every message the
+popup can show, and the three cases map cleanly onto the weapon kinds.
+
+Improvements:
+A few spots read harder than they need to. The slide animation in PanelBounds is
+one dense expression: a SmoothStep, a Clamp, the 0.35 duration, and the magic 25
+and -185 offsets all inline, so it's hard to tell it's a slide-down-and-settle
+without working through it. Naming the slide amount and pulling the duration into a
+named constant (the same 0.35 is repeated in Update's input gate) would make the
+intent obvious. DrawContinue in Panels is indented oddly, the body sits one tab too
+far right, which looks like a leftover from a refactor. The scale numbers scattered
+through Drawing's CenterText calls (0.43, 0.53, 0.34, 0.22) have no names so it's
+hard to tell header from body from button text at a glance.
+
+CODE QUALITY REVIEW
+
+Author of Review: Arav Bhagat
+Date of Review: 12-09-2026
+Sprint Number: 5
+Files Being Reviewed: WeaponUnlockPopup.cs, WeaponUnlockPopup.Animation.cs,
+WeaponUnlockPopup.Drawing.cs, WeaponUnlockPopup.Panels.cs (3902 proj/UI)
+Author of File(s): Hanshil
+
+Notes:
+The design is clean. The popup keeps its own ContentManager for the tutorial frames
+and unloads it in ClearAnimation and on Dispose, so the per-weapon frames don't
+leak between unlocks, and the class comment makes clear it only owns the modal and
+its input, not combat or inventory. Driving the current frame off elapsed and
+modulo the frame count means playback doesn't store any extra index state, which is
+simple and correct.
+
+That said there are a few things to flag. LoadWeaponAnimation hits the disk every
+time a weapon is unlocked (Directory.GetFiles plus a Load per frame) and the frames
+are unloaded as soon as the popup closes, so unlocking the same weapon twice reloads
+the whole folder, worth confirming that's acceptable or caching the arrays. The 330
+and 130 fit numbers in DrawAnimation and the 350x145 showcase rectangle in Drawing
+are the same viewport sized in two places; if one changes and the other doesn't the
+frames will overflow or under-fill the panel silently, so a shared constant would
+make that dependency explicit. The folder switch in LoadWeaponAnimation falls through
+to null for any weapon that isn't Molotov, Shotgun or Pistol and then quietly draws
+the static icon, which is a fine fallback but means a new weapon with no frames shows
+nothing unusual, easy to miss in testing. One behavior worth confirming: the input
+gate uses elapsed >= 0.35 both to let the slide finish and to block an accidental
+instant dismiss, but Enter and the click share that one gate, so if the player is
+holding Enter from a previous menu the popup can close on the first eligible frame,
+worth checking that feels right.
+
+Hypothetical Change:
+If we added a fourth unlockable weapon, the popup is close to ready: OpenNext,
+Drawing's text block and LoadWeaponAnimation's folder switch each need one more
+case, and the pickup-kind mapping in OpenNext is a second place to update, so those
+three or four spots have to stay in sync by hand. Pulling the per-weapon data
+(folder, pickup kind, headline, description, equip line) into one table keyed by
+WeaponKind would let the popup read all of it from one place and drop the parallel
+switches. A test should cover queuing two unlocks and confirming they play in order,
+unlocking a weapon with no tutorial folder so it falls back to the icon without
+throwing, and that the 0.35 gate actually blocks an instant dismiss on the first frame.
