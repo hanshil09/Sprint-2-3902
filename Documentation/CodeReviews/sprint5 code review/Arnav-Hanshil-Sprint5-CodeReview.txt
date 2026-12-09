@@ -1,0 +1,75 @@
+READABILITY REVIEW
+
+Author of the code review: Arnav Kumar
+Date of the code review: December 8, 2026
+Sprint number: 5
+Name of the .cs files being reviewed: BoomerangProjectile.cs,
+BoomerangProjectile.Impact.cs, BoomerangWallSweep.cs, and MazeFogRenderer.cs
+Author of the changes being reviewed: Hanshil Solanki
+Number of minutes taken to complete the review: [Enter your actual review time before submitting]
+
+Changes reviewed:
+- December 7, 2026, 1342390: Boomerang wall sweeps, ricochets, and recall.
+- December 7, 2026, 78a6753: Crate Workshop fog, enemy warnings, and exit markers.
+
+What I noticed was readable:
+BoomerangProjectile uses IsReturning, IsStuck, and BounceCount to make the
+flight states easy to follow. MaximumBounces and SurfaceGap explain why a
+collision can stop the projectile and why its box is moved away from the wall.
+MazeFogRenderer separates enemy warnings from exit labels, and Radius and
+WarningDistance make their different ranges easy to find.
+
+What I noticed could be improved:
+BoomerangWallSweep.Hit.Time is a fraction of the current movement segment.
+Naming it Fraction would make the comparison against 0 and 1 and the
+remaining-distance calculation easier to read. In MazeFogRenderer.DrawWarning,
+the enemy parameter is reassigned to the projected warning location. Use a
+markerPosition local so the enemy center and the marker have distinct names.
+
+
+CODE QUALITY REVIEW
+
+Author of the code review: Arnav Kumar
+Date of the code review: December 8, 2026
+Sprint number: 5
+Name of the .cs files being reviewed: BoomerangProjectile.cs,
+BoomerangProjectile.Impact.cs, BoomerangWallSweep.cs, and MazeFogRenderer.cs
+Author of the changes being reviewed: Hanshil Solanki
+
+What I noticed:
+BoomerangWallSweep isolates the geometry from the projectile's state and sound.
+This lets the same sweep be checked for embedded launches and corner impacts
+without starting the game. MazeFogRenderer owns its marker and cloud resources
+and disposes both together.
+
+Main issue to fix:
+BoomerangProjectile.Impact.cs lines 39–49 can treat the same wall contacts
+differently depending on the order of the walls. A slightly earlier hit
+replaces the current hit before the near-tie check can combine their normals.
+I reproduced this with a shot starting at (50, 50), a direction of (1, 1.00001),
+a 0.2-second frame, and solid faces at X=100 and Y=100. The right wall first
+produced two bounces. The bottom wall first produced one. This matters because
+the bounce count determines when the boomerang sticks.
+
+Find the earliest contact fraction, then combine the normals of contacts
+within the same tolerance of that fraction. A regression check should run
+both wall orders and compare the resulting position and bounce count.
+
+Maintainability improvement:
+MazeFogRenderer.cs line 69 calls GetCollisionObjects every time it draws exit
+markers. That method rebuilds the combined list of blocks, items, doors, and
+triggers, and the renderer filters it back down to doors. Use a read-only
+door collection or door bounds from the level so exit drawing does not depend
+on the collision list.
+
+Hypothetical change:
+If another room needs fog, Draw currently checks the display name
+"Crate Workshop". A room-level fog setting would let a second room reuse the
+renderer and keep a room rename from switching the effect off.
+
+Checks performed:
+- Release build passed with zero warnings and errors.
+- All 66 existing boomerang checks passed.
+- A separate two-wall check reproduced the order-dependent bounce count.
+- Fog feedback is from reading the code. Visual fog testing was not part of
+  this review.
