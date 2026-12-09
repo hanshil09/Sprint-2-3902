@@ -1,5 +1,23 @@
 using ArmadilloGame.Core;
 
+if (args.Contains("--weapon-videos"))
+{
+    using var check = new WeaponVideoChecks();
+    check.Run();
+    return;
+}
+
+if (args.Contains("--hub-entry"))
+{
+    HubEntryChecks.Run();
+    return;
+}
+if (args.Contains("--boomerang-crates"))
+{
+    BoomerangCrateChecks.Run();
+    return;
+}
+
 if (args.Contains("--energon"))
 {
     EnergonChecks.Run();

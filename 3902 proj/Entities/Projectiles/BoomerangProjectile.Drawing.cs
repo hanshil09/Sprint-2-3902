@@ -10,6 +10,12 @@ internal sealed partial class BoomerangProjectile
     private float sparkSeconds;
     private Vector2 sparkPosition;
 
+    private void ShowImpact()
+    {
+        sparkSeconds = 0.18f;
+        impactSound?.Invoke();
+    }
+
     public void Draw(SpriteBatch batch)
     {
         sprite.Draw(batch, Position);

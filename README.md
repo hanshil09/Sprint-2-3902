@@ -51,7 +51,6 @@ Press Enter to open the outfit screen. Click either arrow or press Left or Right
 
 | Key / input | Action |
 |---|---|
-| Right click | Go to the next room |
 | Backtick | Toggle developer controls |
 | Page Up / Page Down | Previous / next room while developer controls are enabled |
 | E | Damage the player while developer controls are enabled |

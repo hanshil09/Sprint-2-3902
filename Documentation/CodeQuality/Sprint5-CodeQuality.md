@@ -30,7 +30,7 @@ All new or modified C# files for this change stay at or below 120 lines, includi
 
 ## Mouse room testing shortcut
 
-`3902 proj/Controllers/ControllerFactory.cs` connects right-click to the existing `RoomNavigationCommand`. This reuses the room-switching code. Left-click still fires. Right-click skips rooms for testing and bypasses normal door progression.
+Removed the right-click room shortcut. `MouseController` now handles firing only, with no room-navigation command dependency. The shared `RoomNavigationCommand` remains for developer keyboard controls.
 
 ## Restart after death or victory
 

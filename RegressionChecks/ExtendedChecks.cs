@@ -65,10 +65,9 @@ internal static class ExtendedChecks
         collisions.BuildTree(new List<IGameObject> { shot });
         collisions.DetectCollision();
         Check("immediate boundary cleanup", !shot.IsActive);
-        var next = new CounterCommand();
         MouseState mouse = default;
         FirePhase lastFirePhase = FirePhase.Up;
-        var controller = new MouseController(phase => lastFirePhase = phase, next, () => mouse);
+        var controller = new MouseController(phase => lastFirePhase = phase, () => mouse);
         MouseState Buttons(ButtonState left, ButtonState right) => new(0, 0, 0, left, ButtonState.Released, right, ButtonState.Released, ButtonState.Released);
         mouse = Buttons(ButtonState.Pressed, ButtonState.Released);
         controller.Update();
@@ -79,10 +78,10 @@ internal static class ExtendedChecks
         Check("releasing left reports Released", lastFirePhase == FirePhase.Released);
         mouse = Buttons(ButtonState.Released, ButtonState.Pressed);
         controller.Update(); controller.Update();
-        Check("right click triggers once", next.Count == 1);
-        var rebuilt = new MouseController(phase => lastFirePhase = phase, next, () => mouse);
+        Check("right click does not produce a firing action", lastFirePhase == FirePhase.Up);
+        var rebuilt = new MouseController(phase => lastFirePhase = phase, () => mouse);
         rebuilt.Update();
-        Check("controller rebuild does not repeat held right click", next.Count == 1);
+        Check("controller rebuild ignores held right click", lastFirePhase == FirePhase.Up);
         Check("every enemy kind appears in a room", roomData.SelectMany(d => d.Enemies).Select(e => e.Kind).Distinct().Count() == Enum.GetValues<EnemyKind>().Length);
         Check("every pickup kind appears in a room", roomData.SelectMany(d => d.Items).Select(e => e.Kind).Distinct().Count() == Enum.GetValues<ItemKind>().Length);
         Check("every interactive object kind appears in a room", roomData.SelectMany(d => d.Objects).Select(o => o.Kind).Distinct().Count() == Enum.GetValues<ObjectKind>().Length);

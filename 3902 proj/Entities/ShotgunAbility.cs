@@ -59,9 +59,9 @@ namespace ArmadilloGame.Entities
             return "Shotgun: empty";
         }
 
-        public void Draw(SpriteBatch batch, IPlayer player)
+        public void Draw(SpriteBatch batch, IPlayer player, WeaponKind equippedWeapon)
         {
-            if (player.Inventory.ShotgunLoaded && !player.IsInBallForm && !Active)
+            if (equippedWeapon == WeaponKind.Shotgun && player.Inventory.ShotgunLoaded && !player.IsInBallForm && !Active)
             {
                 bool left = player.Facing == Direction.Left;
                 int x = (int)player.Position.X + (left ? -30 : player.Width - 30);

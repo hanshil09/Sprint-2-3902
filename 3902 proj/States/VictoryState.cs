@@ -3,7 +3,9 @@ using System.Threading.Tasks;
 using ArmadilloGame.Commands;
 using ArmadilloGame.Controllers;
 using ArmadilloGame.Core;
+using ArmadilloGame.Factories;
 using ArmadilloGame.Interfaces;
+using ArmadilloGame.Sprites;
 using ArmadilloGame.UI;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -19,7 +21,7 @@ internal sealed class VictoryState : IGameState, IDisposable
     private readonly GraphicsDevice graphics;
     private readonly VictoryScreen screen;
     private readonly RenderTarget2D photo;
-    private readonly Action drawWorld;
+    private readonly Action<SelfiePose> drawWorld;
     private readonly Action reset;
     private readonly Action quit;
     private readonly Action mute;
@@ -29,12 +31,13 @@ internal sealed class VictoryState : IGameState, IDisposable
     private IController controller;
     private Task<bool> save;
     private ButtonState previousClick;
+    private SelfiePose pose;
     private double elapsed;
     private double flash;
     private bool captureRequested;
 
     public VictoryState(GraphicsDevice graphics, Texture2D poster, SpriteFont font, Point size,
-        Action drawWorld, Action reset, Action quit, Action mute, Action openGallery,
+        Action<SelfiePose> drawWorld, Action reset, Action quit, Action mute, Action openGallery,
         Action playVictory, Action playShutter)
     {
         this.graphics = graphics;
@@ -50,13 +53,14 @@ internal sealed class VictoryState : IGameState, IDisposable
             DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
     }
 
-    public void Open(int energon, int playerScreenX)
+    public void Open(IPlayer player, int playerScreenX)
     {
         elapsed = 0;
         flash = 0;
         save = null;
         captureRequested = false;
-        screen.Layout(energon, playerScreenX);
+        pose = SelfieSpriteFactory.CreatePlayer(player.IsInBallForm, player.Facing == Direction.Left);
+        screen.Layout(player.Inventory.EnergonCollected, playerScreenX);
         Resume();
     }
 
@@ -93,7 +97,7 @@ internal sealed class VictoryState : IGameState, IDisposable
     {
         if (captureRequested && elapsed >= StampTime) Capture(batch);
         float stampProgress = MathHelper.Clamp((float)((elapsed - StampStartTime) / (StampTime - StampStartTime)), 0f, 1f);
-        drawWorld();
+        drawWorld(pose);
         screen.DrawPortrait(batch, stampProgress);
         bool saving = IsSaving;
         bool saved = !saving && IsSaved;
@@ -123,7 +127,7 @@ internal sealed class VictoryState : IGameState, IDisposable
         graphics.SetRenderTarget(photo);
         try
         {
-            drawWorld();
+            drawWorld(pose);
             screen.DrawPortrait(batch, stampProgress: 1f);
         }
         finally

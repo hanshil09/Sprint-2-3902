@@ -1,6 +1,5 @@
 
 using ArmadilloGame.Core;
-using ArmadilloGame.Entities;
 using ArmadilloGame.Interfaces;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -23,7 +22,7 @@ namespace ArmadilloGame.States
         private readonly Func<Room> getActiveRoom;
         private readonly Action<Room> drawWorld;
         private readonly Action<SpriteBatch> drawOverlay;
-        private readonly Action<Room> drawHud;
+        private readonly Action<SpriteBatch, Room> drawHud;
 
         public GameplayState(
             Action<GameTime> updateFilmGrain,
@@ -33,11 +32,10 @@ namespace ArmadilloGame.States
             Action updateSelfieShortcut,
             Func<bool> isGameplay,
             Action<GameTime> updateGameplayFrame,
-            SpriteBatch spriteBatch,
             Func<Room> getActiveRoom,
             Action<Room> drawWorld,
             Action<SpriteBatch> drawOverlay,
-            Action<Room> drawHud)
+            Action<SpriteBatch, Room> drawHud)
         {
             this.updateFilmGrain = updateFilmGrain;
             this.setShotgunAim = setShotgunAim;
@@ -80,7 +78,7 @@ namespace ArmadilloGame.States
 
             batch.Begin(samplerState: SamplerState.PointClamp);
             drawOverlay(batch);
-            drawHud(room);
+            drawHud(batch, room);
             batch.End();
         }
     }
