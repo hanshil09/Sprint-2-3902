@@ -21,6 +21,15 @@ namespace ArmadilloGame.Core
 
         public int RoomCount => roomPaths.Length;
 
+        public static RoomFactory CreateCampaign() => new(
+            "Content/Levels/desert-01.room",
+            "Content/Levels/laboratory-02.room",
+            "Content/Levels/stone-03.room",
+            "Content/Levels/metal-04.room",
+            "Content/Levels/crates-05.room",
+            "Content/Levels/hazards-06.room",
+            "Content/Levels/fortress-07.room");
+
         public void StartNewGame()
         {
             roomProgress = new RoomProgress[roomPaths.Length];

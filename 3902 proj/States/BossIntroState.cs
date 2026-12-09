@@ -26,20 +26,21 @@ internal sealed class BossIntroState : IGameState
     private readonly SpriteFont font;
     private readonly ISprite gate;
     private readonly ISprite barrel;
-    private readonly Action<float, float, Action<SpriteBatch>> drawWorld;
+    private readonly Action<Point, float, float, Action<SpriteBatch>> drawWorld;
     private readonly Action<GameSound> playSound;
     private readonly Action finish;
     private readonly Action mute;
     private readonly Func<KeyboardState> getKeyboardState;
     private IController controller;
     private Rectangle? gateBounds;
+    private Point eagleCenter;
     private Vector2 barrelOrigin;
     private Vector2 barrelDestination;
     private double elapsed;
     private bool active;
 
     public BossIntroState(Texture2D poster, SpriteFont font, ISprite gate, ISprite barrel,
-        Action<float, float, Action<SpriteBatch>> drawWorld, Action<GameSound> playSound, Action finish,
+        Action<Point, float, float, Action<SpriteBatch>> drawWorld, Action<GameSound> playSound, Action finish,
         Action mute, Func<KeyboardState> getKeyboardState = null)
     {
         this.poster = new BossIntroPoster(poster);
@@ -56,6 +57,7 @@ internal sealed class BossIntroState : IGameState
     public void Open(Rectangle? arrivalDoor, Point eagleCenter, IReadOnlyList<IBlock> blocks, int canyonFloor)
     {
         gateBounds = arrivalDoor;
+        this.eagleCenter = eagleCenter;
         barrelOrigin = eagleCenter.ToVector2() + new Vector2(42, 30);
         barrelDestination = FindBarrelLanding(blocks, canyonFloor);
         elapsed = 0;
@@ -93,7 +95,7 @@ internal sealed class BossIntroState : IGameState
     {
         float cameraFocus = Progress(1.35, Reveal + 0.32) * (1f - Progress(2.75, Duration));
         float shake = ImpactShake(GateSlam, 4) + ImpactShake(BarrelLanding, 6);
-        drawWorld(cameraFocus, shake, DrawProps);
+        drawWorld(eagleCenter, cameraFocus, shake, DrawProps);
 
         int width = batch.GraphicsDevice.Viewport.Width;
         int height = batch.GraphicsDevice.Viewport.Height;

@@ -66,10 +66,10 @@ namespace ArmadilloGame.Core
             ActiveRoomIndex = roomIndex;
         }
 
-        public void SwitchNext()
-        {
-            SwitchTo((ActiveRoomIndex + 1) % RoomCount);
-        }
+        public void SwitchNext() => SwitchTo(GetAdjacentRoomIndex(1));
+
+        internal int GetAdjacentRoomIndex(int direction) =>
+            (ActiveRoomIndex + direction + RoomCount) % RoomCount;
 
         public void RespawnAt(int roomIndex, Vector2 position)
         {
@@ -82,10 +82,7 @@ namespace ArmadilloGame.Core
             player.EnterRoom(ActiveRoom.Level.Blocks, ActiveRoom.Projectiles, position, ActiveRoom.Level.Gravity);
         }
 
-        public void SwitchPrevious()
-        {
-            SwitchTo((ActiveRoomIndex - 1 + RoomCount) % RoomCount);
-        }
+        public void SwitchPrevious() => SwitchTo(GetAdjacentRoomIndex(-1));
 
         public void Unload()
         {

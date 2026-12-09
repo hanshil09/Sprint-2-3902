@@ -12,12 +12,14 @@ namespace ArmadilloGame.Core;
 
 internal partial class Level
 {
+    public Door FindDoorTo(int targetRoomIndex) => doors.Find(door => door.TargetRoomIndex == targetRoomIndex);
+
     // Permanently unlocks the door leading to the given room (recorded in progress so it stays
     // open when the room is rebuilt) and opens it in the current room if present.
     public void UnlockDoorTo(int targetRoomIndex)
     {
         Progress.RecordDoorUnlocked(targetRoomIndex);
-        Door door = doors.Find(d => d.TargetRoomIndex == targetRoomIndex);
+        Door door = FindDoorTo(targetRoomIndex);
         if (door != null)
         {
             door.IsLocked = false;
@@ -28,7 +30,7 @@ internal partial class Level
     // back to the level's start if neither side has room (e.g. a door against a wall).
     public Vector2 ArrivalFrom(int fromRoomIndex)
     {
-        Door door = doors.Find(d => d.TargetRoomIndex == fromRoomIndex);
+        Door door = FindDoorTo(fromRoomIndex);
         if (door == null)
         {
             return PlayerStart;
@@ -76,7 +78,7 @@ internal partial class Level
         {
             return;
         }
-        Door door = doors.Find(d => d.TargetRoomIndex == toRoomIndex);
+        Door door = FindDoorTo(toRoomIndex);
         if (door == null)
         {
             return;

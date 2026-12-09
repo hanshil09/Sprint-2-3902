@@ -31,10 +31,8 @@ namespace ArmadilloGame.UI
             pixel.SetData(new[] { Color.White });
         }
 
-        // Draws the guide for the player's current weapon. isBlocked reports whether a world point is
-        // inside a solid block or an enemy, so the guide can stop where the shot/throw would land.
-        public void Draw(SpriteBatch spriteBatch, IPlayer player, WeaponKind kind, float molotovCharge,
-            bool active, Func<Point, bool> isBlocked)
+        public void Draw(SpriteBatch spriteBatch, Room room, IPlayer player, WeaponKind kind, float molotovCharge,
+            bool active)
         {
             if (player.IsInBallForm)
             {
@@ -44,22 +42,36 @@ namespace ArmadilloGame.UI
             Color color = active ? ActiveColor : IdleColor;
             Vector2 origin = player.Center;
             Vector2 aim = player.AimDirection;
+            bool IsBlocked(Point point) => IsPointBlocked(room, point);
 
             switch (kind)
             {
                 case WeaponKind.Molotov:
-                    DrawArc(spriteBatch, origin, aim * WeaponTuning.MolotovSpeed(molotovCharge), player.Gravity, color, isBlocked);
+                    DrawArc(spriteBatch, origin, aim * WeaponTuning.MolotovSpeed(molotovCharge), player.Gravity, color, IsBlocked);
                     break;
                 case WeaponKind.Boomerang:
-                    DrawLine(spriteBatch, origin, PlayerAim.SnapToOctant(aim), WeaponTuning.BoomerangPreviewLength, color, isBlocked);
+                    DrawLine(spriteBatch, origin, PlayerAim.SnapToOctant(aim), WeaponTuning.BoomerangPreviewLength, color, IsBlocked);
                     break;
                 case WeaponKind.Shotgun:
-                    DrawLine(spriteBatch, origin, aim, WeaponTuning.ShotgunRange, color, isBlocked);
+                    DrawLine(spriteBatch, origin, aim, WeaponTuning.ShotgunRange, color, IsBlocked);
                     break;
                 default:
-                    DrawLine(spriteBatch, origin, aim, WeaponTuning.PistolPreviewLength, color, isBlocked);
+                    DrawLine(spriteBatch, origin, aim, WeaponTuning.PistolPreviewLength, color, IsBlocked);
                     break;
             }
+        }
+
+        private static bool IsPointBlocked(Room room, Point point)
+        {
+            foreach (IBlock block in room.Level.Blocks)
+            {
+                if (block.IsSolid && block.Bounds.Contains(point)) return true;
+            }
+            foreach (IGameObject gameObject in room.Enemies.Objects)
+            {
+                if (gameObject is IEnemy { IsDestroyed: false } enemy && enemy.Bounds.Contains(point)) return true;
+            }
+            return false;
         }
 
         private void DrawLine(SpriteBatch spriteBatch, Vector2 origin, Vector2 direction, float length,
