@@ -8,9 +8,8 @@ using ArmadilloGame.States;
 namespace ArmadilloGame.Core;
 
 // Orchestrates stages; each hazard and the climb keep their own rules and lifetime.
-internal sealed class EagleEncounter
+internal sealed partial class EagleEncounter
 {
-    private const double DiveSeconds = 7;
     private const double BarrelSeconds = 6;
     private const double HelperSeconds = 7;
     private readonly Boss boss;
@@ -61,7 +60,7 @@ internal sealed class EagleEncounter
             return;
         }
         flock.Update(time);
-        ascent.Update(time);
+        ascent.Update(time, barrelsFinished && helpersFinished);
         if (ascent.HasStarted)
         {
             if (Stage != EncounterStage.Ascending && Stage != EncounterStage.Final)
@@ -81,28 +80,7 @@ internal sealed class EagleEncounter
         {
             return;
         }
-        timer += time.ElapsedGameTime.TotalSeconds;
-        barrels.Update(time, Stage == EncounterStage.Barrels, player);
-        if (Stage == EncounterStage.Diving && timer >= DiveSeconds)
-        {
-            Stage = EncounterStage.Barrels;
-            boss.State = new EagleGuardState(boss);
-            timer = 0;
-        }
-        else if (Stage == EncounterStage.Barrels && timer >= BarrelSeconds)
-        {
-            barrels.Clear();
-            flock.Summon();
-            Stage = EncounterStage.Helpers;
-            timer = 0;
-        }
-        else if (Stage == EncounterStage.Helpers && timer >= HelperSeconds)
-        {
-            flock.Clear();
-            Stage = EncounterStage.Diving;
-            boss.State = new EaglePatrolState(boss);
-            timer = 0;
-        }
+        UpdateHealthStages(time);
     }
     public void AddCollisionObjects(List<IGameObject> objects) => flock.AddCollisionObjects(objects);
     public void Draw(SpriteBatch batch)

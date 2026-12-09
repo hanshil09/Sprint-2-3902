@@ -28,6 +28,8 @@ namespace ArmadilloGame.Core
             ['E'] = BlockKind.Crate,
             ['j'] = BlockKind.Crate,
             ['k'] = BlockKind.Crate,
+            ['a'] = BlockKind.Crate,
+            ['d'] = BlockKind.Crate,
             ['Q'] = BlockKind.MorphBallCrate,
             ['R'] = BlockKind.ReinforcedCrate,
             ['X'] = BlockKind.Hazard,
@@ -42,6 +44,9 @@ namespace ArmadilloGame.Core
             ['E'] = ItemKind.Energon,
             ['j'] = ItemKind.ShotgunCall,
             ['k'] = ItemKind.Key,
+            // Breakable ammo crates: a = yellow-fire/pistol, d = shotgun.
+            ['a'] = ItemKind.PistolAmmo,
+            ['d'] = ItemKind.ShotgunAmmo,
             ['Q'] = ItemKind.BombPack,
             ['R'] = ItemKind.Energon
         };

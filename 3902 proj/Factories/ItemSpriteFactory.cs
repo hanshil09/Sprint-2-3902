@@ -64,7 +64,7 @@ namespace ArmadilloGame.Factories
             }
             if(kind == ItemKind.ShotgunAmmo)
             {
-                return new TextureRegionSprite(ammoSpriteSheet, new Rectangle(0, 16, 32, 16), ItemSize, AmmoHeight, Color.White);
+                return ProjectileSpriteFactory.Instance.CreateIceSprite(false);
             }
             ISprite weaponSprite = CreateWeaponPickupSprite(kind);
             if (weaponSprite != null)

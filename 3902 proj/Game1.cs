@@ -44,6 +44,7 @@ namespace ArmadilloGame
 
         private RoomSceneRenderer roomSceneRenderer;
         private WeaponUnlockPopup weaponUnlockPopup;
+        private OutfitSelection outfits;
 
         // Game states
         private GameState gameState;
@@ -51,7 +52,6 @@ namespace ArmadilloGame
 
         private TitleScreenState titleScreenState;
         private MenuState menuState;
-        private OutfitSelection outfits;
         private GameplayState gameplayState;
         private MapState mapState;
         private SelfieState selfieState;
@@ -303,17 +303,18 @@ namespace ArmadilloGame
 
         public void StartGame()
         {
+            IPlayer root = Player;
+            while (root is PlayerDecorator decorator)
+            {
+                root = decorator.Inner;
+            }
+            ((Player)root).RefreshAppearance();
             SetState(GameState.Gameplay, gameplayState);
             audio.StartMusic();
             Window.Title = GameplayTitle;
         }
 
-        private void StartSelectedOutfit()
-        {
-            PlayerSpriteFactory.Instance.SelectOutfit(outfits.Selected.Texture);
-            if (Player is Player playerStartingRun) playerStartingRun.RefreshAppearance();
-            StartGame();
-        }
+        private void StartSelectedOutfit() => StartGame();
 
         public void ResetGame()
         {
@@ -377,11 +378,8 @@ namespace ArmadilloGame
             audio.Load(Content);
 
             SpriteAtlas.LoadAllTextures(Content);
-            PlayerSpriteFactory.Instance.LoadAllTextures(Content);
-            outfits = new OutfitSelection(
-                new OutfitSelection.Option("Classic", PlayerSpriteFactory.Instance.OutfitTexture),
-                new OutfitSelection.Option("Blue", Content.Load<Texture2D>("Sprites/dilloCostumes/dilloBlue")),
-                new OutfitSelection.Option("Black & White", Content.Load<Texture2D>("Sprites/dilloCostumes/dilloBW")));
+            outfits = new OutfitSelection(Content);
+            PlayerSpriteFactory.Instance.LoadAllTextures(Content, outfits);
             EnemySpriteFactory.Instance.LoadAllTextures(Content);
             ProjectileSpriteFactory.Instance.LoadAllTextures(Content);
 
@@ -953,7 +951,7 @@ namespace ArmadilloGame
             {
                 Rectangle playerBounds = PlayerBounds();
                 camera.SnapTo(playerBounds, ActiveRoom.Level.WorldBounds);
-                victoryPose = selfieSprites.CreatePlayer(Player.IsInBallForm, Player.Facing == Direction.Left);
+                victoryPose = SelfieSpriteFactory.CreatePlayer(Player.IsInBallForm, Player.Facing == Direction.Left);
                 victoryState.Open(Player.Inventory.EnergonCollected, playerBounds.Center.X - camera.ViewBounds.Left);
                 SetState(GameState.Victory, victoryState);
                 return;

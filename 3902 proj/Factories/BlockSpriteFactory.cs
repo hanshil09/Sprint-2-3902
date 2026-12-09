@@ -80,6 +80,16 @@ namespace ArmadilloGame.Factories
                     Color.White
                 );
             }
+            if (kind == ItemKind.PistolAmmo || kind == ItemKind.ShotgunAmmo)
+            {
+                Color ammoTint = Color.OrangeRed;
+                if (kind == ItemKind.ShotgunAmmo)
+                {
+                    ammoTint = Color.DeepSkyBlue;
+                }
+                return new TextureRegionSprite(additionalItemSprites, new Rectangle(71, 15, 16, 17),
+                    BlockSize, BlockSize, ammoTint);
+            }
             Rectangle frame = reinforced
                 ? new Rectangle(102, 15, 16, 17)
                 : new Rectangle(71, 15, 16, 17);

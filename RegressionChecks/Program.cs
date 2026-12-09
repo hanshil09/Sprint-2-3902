@@ -6,6 +6,18 @@ if (args.Contains("--energon"))
     return;
 }
 
+if (args.Contains("--ammo-crates"))
+{
+    AmmoCrateChecks.Run();
+    return;
+}
+
+if (args.Contains("--outfits"))
+{
+    OutfitChecks.Run();
+    return;
+}
+
 if (args.Contains("--boomerang-bounces"))
 {
     BoomerangBounceChecks.Run();

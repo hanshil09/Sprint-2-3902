@@ -14,10 +14,10 @@ namespace ArmadilloGame.Factories
     internal sealed class SelfieSpriteFactory
     {
         // Source rectangles crop the generated sheets to each pose with a small margin.
-        private static readonly Rectangle Standing = new Rectangle(37, 49, 318, 297);
-        private static readonly Rectangle Ball = new Rectangle(415, 107, 278, 233);
-        private const int StandingFootX = 119;
-        private const int BallFootX = 85;
+        private static readonly Rectangle Standing = OutfitSelection.PreviewSource;
+        private static readonly Rectangle Ball = OutfitSelection.BallSource;
+        private const int StandingFootX = 31;
+        private const int BallFootX = 21;
         private const int StandingHeight = 90;
         private const int BallHeight = 54;
         private const int ClickHeight = 52;
@@ -50,8 +50,8 @@ namespace ArmadilloGame.Factories
             click = content.Load<Texture2D>("Sprites/Selfie/photographer-bot");
         }
 
-        public SelfiePose CreatePlayer(bool isBall, bool facesLeft) =>
-            CreatePose(poses, isBall ? Ball : Standing, isBall ? BallHeight : StandingHeight,
+        public static SelfiePose CreatePlayer(bool isBall, bool facesLeft) =>
+            CreatePose(PlayerSpriteFactory.Instance.CurrentTexture, isBall ? Ball : Standing, isBall ? BallHeight : StandingHeight,
                 isBall ? BallFootX : StandingFootX, facesLeft);
 
         public ISprite CreateEnemy(EnemyKind kind, Point size)

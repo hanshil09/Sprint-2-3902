@@ -35,13 +35,13 @@ namespace ArmadilloGame.UI
         {
             Point origin = new Point((int)(player.Position.X + player.Width / 2f),
                 (int)MathF.Round(player.Position.Y + player.Height));
-            Rectangle playerSpace = BothDirections(sprites.CreatePlayer(player.IsInBallForm, false));
+            Rectangle playerSpace = BothDirections(SelfieSpriteFactory.CreatePlayer(player.IsInBallForm, false));
             SelfieStage stage = new SelfieStage(room.Level.Blocks, view);
             if (!stage.TryFindForSelfie(origin, playerSpace, ClickSpace(), out marks)) return false;
 
             playerFeet = origin;
             bool facesLeft = marks.ClickFeet.X > playerFeet.X;
-            playerPhoto = sprites.CreatePlayer(player.IsInBallForm, facesLeft);
+            playerPhoto = SelfieSpriteFactory.CreatePlayer(player.IsInBallForm, facesLeft);
             foreach (ClickPose pose in Enum.GetValues<ClickPose>())
             {
                 clickPoses[(int)pose] = sprites.CreateClick(pose, facesLeft);
