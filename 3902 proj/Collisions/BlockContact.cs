@@ -28,8 +28,7 @@ namespace ArmadilloGame.Collisions
             switch (projectile)
             {
                 case Bomb bomb when bomb.Bounds.Intersects(targetBounds) && bomb.IsExploding
-                    && block is Block crate
-                    && (crate.Kind != BlockKind.MorphBallCrate || bomb.CanDestroyMorphBallCrates):
+                    && block is Block { Kind: BlockKind.Crate } crate:
                     crate.Destroy();
                     break;
                 case IPlayerWeapon weapon when block.IsSolid:

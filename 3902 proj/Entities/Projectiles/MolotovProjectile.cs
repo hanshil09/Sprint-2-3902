@@ -86,6 +86,10 @@ namespace ArmadilloGame.Entities
 
         public void HitSolid(IBlock block)
         {
+            if (block is Block { Kind: ArmadilloGame.Core.BlockKind.Crate } crate)
+            {
+                crate.Destroy();
+            }
             if (hasBurst)
             {
                 return;

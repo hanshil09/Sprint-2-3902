@@ -30,7 +30,7 @@ namespace ArmadilloGame.Controllers
             // ` (backtick/tilde) toggles the dev-only keys so they do not clutter normal play.
             keyboardController.RegisterSinglePressCommand(Keys.OemTilde, new GameActionCommand(game.ToggleDevMode));
 
-            MouseController mouseController = new MouseController(game.HandleFire);
+            MouseController mouseController = new MouseController(game.HandleFire, new RoomNavigationCommand(game, true));
 
             return new CompositeController(keyboardController, mouseController);
         }

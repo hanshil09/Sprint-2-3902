@@ -1,5 +1,18 @@
 using ArmadilloGame.Core;
 
+if (args.Contains("--collision-reliability"))
+{
+    CollisionReliabilityChecks.Run();
+    return;
+}
+
+
+if (args.Contains("--crate-colors"))
+{
+    CrateColorRuleChecks.Run();
+    return;
+}
+
 if (args.Contains("--weapon-videos"))
 {
     using var check = new WeaponVideoChecks();

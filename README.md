@@ -51,9 +51,16 @@ Press Enter to open the outfit screen. Click either arrow or press Left or Right
 
 | Key / input | Action |
 |---|---|
+| Right click | Go to the next room |
 | Backtick | Toggle developer controls |
 | Page Up / Page Down | Previous / next room while developer controls are enabled |
 | E | Damage the player while developer controls are enabled |
+
+## Breakable crates
+
+- Red crates: break with weapon attacks.
+- Green crates: break by rolling into them in ball form.
+- The foggy Crate Workshop uses green crates only.
 
 ## Known issues
 
@@ -69,6 +76,26 @@ Run the code analyzer with the game closed:
 ```powershell
 dotnet build "3902 proj/3902 proj.csproj" -c Strict
 ```
+
+### Regression checks
+
+With the game closed, run these from the repository folder:
+
+```powershell
+# Safe spawning, block overlaps, sliders, and elevators
+dotnet run --project RegressionChecks -- --collision-reliability
+
+# Boss stages, half-health disappearance, and climbing platforms
+dotnet run --project RegressionChecks -- --boss-stages
+
+# Restart after death and victory
+dotnet run --project RegressionChecks -- --restart
+
+# Red weapon-only and green ball-only crates
+dotnet run --project RegressionChecks -- --crate-colors
+```
+
+Each command prints PASS results and stops if a check fails. These automated checks support manual gameplay testing. The older `--crumbling` suite currently fails its randomized-layout check because randomized crumbling-platform placement is disabled.
 
 - [Analyzer results](Documentation/CodeAnalyzer/Sprint5-Results.md)
 - [Code quality changes](Documentation/CodeQuality/Sprint5-CodeQuality.md)

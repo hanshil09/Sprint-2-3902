@@ -10,7 +10,6 @@ namespace ArmadilloGame.Factories
 {
     internal class BlockSpriteFactory
     {
-        private static readonly Color EnergonCrateTint = new Color(255, 79, 94);
         public const int BlockSize = 32;
         private const int GoalHeight = 64;
         private const double GoalFrameTime = 160;
@@ -61,42 +60,30 @@ namespace ArmadilloGame.Factories
                 BlockKind.Caution => 5,
                 _ => (int)kind
             };
-            Color tint = kind == BlockKind.Crate ? Color.Orange
-                : kind == BlockKind.MorphBallCrate ? Color.OrangeRed
+            Color tint = kind == BlockKind.Crate ? Color.IndianRed
+                : kind == BlockKind.MorphBallCrate ? Color.LimeGreen
                 : kind == BlockKind.Hazard ? Color.Red : Color.White;
             Rectangle frame = new Rectangle(index * BlockSize, 0, BlockSize, BlockSize);
             return new TextureRegionSprite(blockSpriteSheet, frame, BlockSize, BlockSize, tint);
         }
 
+        // Color describes the breaking rule, independently of the reward inside.
         public ISprite CreateSupplyCrateSprite(ItemKind kind, bool requiresMorphBall = false, bool reinforced = false)
         {
-            if (kind == ItemKind.ShotgunCall)
+            Rectangle frame = new Rectangle(71, 15, 16, 17);
+            if (reinforced)
             {
-                return new TextureRegionSprite(
-                    additionalItemSprites,
-                    new Rectangle(164, 15, 16, 17),
-                    BlockSize,
-                    BlockSize,
-                    Color.White
-                );
+                frame = new Rectangle(102, 15, 16, 17);
             }
-            if (kind == ItemKind.PistolAmmo || kind == ItemKind.ShotgunAmmo)
+            else if (kind == ItemKind.ShotgunCall)
             {
-                Color ammoTint = Color.OrangeRed;
-                if (kind == ItemKind.ShotgunAmmo)
-                {
-                    ammoTint = Color.DeepSkyBlue;
-                }
-                return new TextureRegionSprite(additionalItemSprites, new Rectangle(71, 15, 16, 17),
-                    BlockSize, BlockSize, ammoTint);
+                frame = new Rectangle(164, 15, 16, 17);
             }
-            Rectangle frame = reinforced
-                ? new Rectangle(102, 15, 16, 17)
-                : new Rectangle(71, 15, 16, 17);
-            Color tint = kind == ItemKind.Energon ? EnergonCrateTint : reinforced
-                ? Color.White
-                : requiresMorphBall ? Color.OrangeRed
-                : kind == ItemKind.HealthCell ? Color.LightGreen : Color.Gold;
+            Color tint = Color.IndianRed;
+            if (requiresMorphBall || reinforced)
+            {
+                tint = Color.LimeGreen;
+            }
             return new TextureRegionSprite(additionalItemSprites, frame, BlockSize, BlockSize, tint);
         }
 

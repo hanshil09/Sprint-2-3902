@@ -22,10 +22,20 @@ namespace ArmadilloGame.Entities
         public bool IsHazard => Kind == BlockKind.Hazard;
         public void Destroy()
         {
-            if (Kind == BlockKind.Crate || Kind == BlockKind.MorphBallCrate)
+            if (Kind == BlockKind.Crate)
             {
                 Break();
             }
+        }
+
+        public bool TryBreakFromRoll()
+        {
+            if (IsDestroyed || Kind is not (BlockKind.MorphBallCrate or BlockKind.ReinforcedCrate))
+            {
+                return false;
+            }
+            Break();
+            return true;
         }
 
         protected void Break()

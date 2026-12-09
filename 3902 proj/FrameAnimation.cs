@@ -7,7 +7,7 @@ using System.IO;
 
 namespace ArmadilloGame;
 
-public class FrameAnimation
+internal class FrameAnimation
 {
     private readonly List<Texture2D> frames = new();
     private float elapsedTime;
@@ -39,6 +39,7 @@ public class FrameAnimation
 
     public void Update(GameTime gameTime)
     {
+        ArgumentNullException.ThrowIfNull(gameTime);
         elapsedTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         while (elapsedTime >= frameDuration)
@@ -52,6 +53,7 @@ public class FrameAnimation
 
     public void Draw(SpriteBatch spriteBatch)
     {
+        ArgumentNullException.ThrowIfNull(spriteBatch);
         Texture2D frame = frames[CurrentFrame];
 
         spriteBatch.Draw(

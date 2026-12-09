@@ -60,7 +60,7 @@ internal sealed partial class EagleEncounter
             return;
         }
         flock.Update(time);
-        ascent.Update(time, barrelsFinished && helpersFinished);
+        ascent.Update(time);
         if (ascent.HasStarted)
         {
             if (Stage != EncounterStage.Ascending && Stage != EncounterStage.Final)

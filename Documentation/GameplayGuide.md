@@ -102,24 +102,17 @@ screen; R resets and Q/Escape quits.
 ## Blocks and supply crates
 
 The game includes Ground, Brick, Stone, Metal, Crate, Hazard, Wood, Caution,
-Alloy, and Morph Ball crate blocks. Ordinary crates break on player shots or
-bomb explosions; red hazards damage the player on contact. Orange-red Morph
-Ball crates only break when a bomb is dropped in vehicle (Morph Ball) form.
-Touching them or shooting them does not break them.
+Alloy, and Morph Ball crate blocks. Red breakable crates are destroyed by pistol, shotgun, boomerang, or Molotov attacks.
+Green breakable crates, including reinforced cases, require rolling into them in ball form.
+Weapon attacks and explosions cannot break green crates; rolling cannot break red crates.
+All breakable crates in the foggy Crate Workshop are green.
 
-Green supply crates contain a Health Cell, red supply crates contain Energon,
-and orange-red Morph Ball crates contain a Bomb Pack. Break a supply crate,
-then touch its released pickup.
-An opened crate cannot be farmed by revisiting the room. Plain crates remain
-empty. Room files use `H` for Health Cell crates, `E` for Energon crates, `Q`
-for a Morph Ball-only Bomb Pack crate, and `C` for empty crates. See
-supply crates.
+Colors describe how to break a crate, not its reward. Rewards remain unchanged:
+`H` drops a Health Cell, `E` and `R` drop Energon, `Q` drops a Bomb Pack,
+`a` drops pistol ammo, and `d` drops shotgun ammo. Plain `C` crates are empty.
+Touch a released pickup to collect it. Collected supply drops stay cleared on revisits.
 
-The lowercase `q` tile is a locked door to room 5; uppercase `Q` is the Morph Ball crate.
-
-Reinforced crates have metal bands and resist shots and bombs. Press Shift to
-transform, then roll into one from either side. Stone Switchbacks contains a
-reinforced red Energon crate (`R`).
+The lowercase `q` tile is a locked door to room 5; uppercase `Q` is a ball-only crate.
 
 ## Crumbling platforms
 

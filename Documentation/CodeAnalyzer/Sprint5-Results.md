@@ -24,6 +24,15 @@ Two findings were removed through code changes. Four were addressed with narrow,
 
 The existing HUD and arsenal methods were grouped into small partial files under `UI/PlayerHud` and `Entities/Player/Arsenal`. Each changed C# file stays under 120 lines. The drawing and weapon behavior remain the same.
 
+## December 9, 2026 - Four new findings fixed
+
+- **CA1515 - FrameAnimation.cs:** The class was public even though only this game uses it. I changed it to internal.
+- **CA1515 - Core/Appearance/OutfitSelection.cs:** The nested Option record was public. I changed it to internal because it is only used inside the game.
+- **CA1062 - FrameAnimation.Update:** I added a null check for gameTime before using it.
+- **CA1062 - FrameAnimation.Draw:** I added a null check for spriteBatch before drawing.
+
+All four findings were fixed on December 9. The Strict analyzer build passed with **0 warnings and 0 errors**. These changes improve encapsulation and make invalid inputs easier to identify.
+
 ## Run the analyzer
 
 Close the game and run from the repository folder:

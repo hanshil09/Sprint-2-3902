@@ -16,6 +16,7 @@ internal partial class Player
         Vector2 position,
         float gravity = Physics.DefaultGravity)
     {
+        movement.Reset();
         movement.SetGravity(gravity);
 
         collisionManager.SetBlocks(

@@ -29,7 +29,7 @@ namespace ArmadilloGame.Core
                 if (drop.Column == placement.Column && drop.Row == placement.Row)
                 {
                     bool reinforced = placement.Kind == BlockKind.ReinforcedCrate || drop == ReinforcedSupply;
-                    bool requiresMorphBall = placement.Kind == BlockKind.MorphBallCrate;
+                    bool requiresMorphBall = placement.Kind == BlockKind.MorphBallCrate || data.Name == "Crate Workshop";
                     string crateId = $"crate:{placement.Column}:{placement.Row}";
                     ISprite crateSprite = BlockSpriteFactory.Instance.CreateSupplyCrateSprite(
                         drop.Kind, requiresMorphBall, reinforced);
@@ -37,8 +37,13 @@ namespace ArmadilloGame.Core
                         progress.IsCrateOpened(crateId), reinforced);
                 }
             }
-            ISprite sprite = BlockSpriteFactory.Instance.CreateBlockSprite(placement.Kind);
-            return new Block(position, sprite, placement.Kind != BlockKind.Hazard, placement.Kind);
+            BlockKind kind = placement.Kind;
+            if (data.Name == "Crate Workshop" && kind == BlockKind.Crate)
+            {
+                kind = BlockKind.MorphBallCrate;
+            }
+            ISprite sprite = BlockSpriteFactory.Instance.CreateBlockSprite(kind);
+            return new Block(position, sprite, kind != BlockKind.Hazard, kind);
         }
 
         private static Placement<ItemKind> SelectReinforcedSupply(LevelData data, Random random)

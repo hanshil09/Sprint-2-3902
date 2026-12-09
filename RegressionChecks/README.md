@@ -92,3 +92,11 @@ New boss artwork and ground enemies (placement, movement, shooting, freeze, and 
 ```powershell
 dotnet run --project RegressionChecks -- --boss-enemies
 ```
+
+Boss and movement reliability checks (run from the repository root):
+
+```powershell
+dotnet run --project RegressionChecks -- --collision-reliability
+dotnet run --project RegressionChecks -- --boss-stages
+dotnet run --project RegressionChecks -- --restart
+```

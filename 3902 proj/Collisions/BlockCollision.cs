@@ -159,7 +159,7 @@ namespace ArmadilloGame.Collisions
             float maximumX = worldBounds.Right - player.Width;
             Vector2 resolved = BlockCollisionOperations.MoveHorizontally(player.Position, player.Width, player.Height,
                 distance, minimumX, maximumX, blocks, out IBlock hitBlock);
-            if (player.IsInBallForm && hitBlock is SupplyCrate crate && crate.TryBreakFromRoll())
+            if (player.IsInBallForm && hitBlock is Block crate && crate.TryBreakFromRoll())
             {
                 player.PlaySound(GameSound.CrateBreak);
                 // Finish the movement against the remaining solid blocks.

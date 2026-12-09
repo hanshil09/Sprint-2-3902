@@ -30,7 +30,7 @@ All new or modified C# files for this change stay at or below 120 lines, includi
 
 ## Mouse room testing shortcut
 
-Removed the right-click room shortcut. `MouseController` now handles firing only, with no room-navigation command dependency. The shared `RoomNavigationCommand` remains for developer keyboard controls.
+Restored right-click room switching through the existing `RoomNavigationCommand`. Left-click still fires, and holding right-click changes rooms only once per press.
 
 ## Restart after death or victory
 
@@ -107,3 +107,20 @@ Validation for the team's sprite update: the separate build and real sprite rend
 - Added three field-specific resource ownership suppressions in `3902 proj/Properties/ResourceOwnershipSuppressions.cs`. MonoGame already disposes the ContentManager-owned background/title textures and the registered graphics manager through the existing base.Dispose call. This preserves the framework's cleanup order.
 - Grouped the existing HUD methods under `3902 proj/UI/PlayerHud` and arsenal methods under `3902 proj/Entities/Player/Arsenal` to keep changed files below 120 lines. These are partial files for the same classes; the grouping does not itself change class responsibilities or behavior.
 - The Strict rebuild passed with zero warnings and zero errors. The analyzer record groups issues under December 5 and 6, while recording the actual completion and verification date as December 7.
+
+## Red and green crate rules
+
+I put weapon breaking and ball-only breaking in `Entities/Objects/Block.cs`, so plain crates and supply crates reuse the same rules. `Core/Levelcreation/LevelBlockFactory.cs` makes maze crates ball-only without changing their rewards. Crate colors now show how to break them instead of what they contain.
+
+## Boss and collision reliability - December 9, 2026
+
+- `Core/Rooms/BossArena/EagleEncounter.cs` and `EagleAscent.cs`: half health now starts the climb immediately, even during barrels, helpers, or freezing. The eagle hides and cannot take damage until the summit. Earlier health thresholds still trigger barrels and helpers if the player has not already reached half health.
+- `Core/Levelcreation/LevelSpawnSearch.cs`: checks the requested position and obstacle edges instead of only a 16-pixel grid. This finds valid narrow spaces and is reused for overlap recovery.
+- `Collisions/BlockCollisionOperations.Recovery.cs`: finds a clear position against all solid blocks, including cases that need movement on both axes. The existing helper is grouped into short partial files for horizontal movement, vertical movement, corner correction, and recovery. These remain one class.
+- `Collisions/MovingPlatformCollision.cs`: checks the platform's movement path, excludes that platform from its own push calculation, and only carries players who were actually standing on it. A blocked elevator rolls its movement back instead of crushing its rider.
+- `Entities/Player/Player.Room.cs`: clears old movement and launch velocity on room entry.
+- These changes improve correctness and reuse shared placement rules instead of duplicating them. No new sprites or room layouts were added. Impossible spaces still report failure; the code does not create space where none exists.
+
+Automated checks cover all 20 campaign door arrivals, narrow-space spawning, two-wall overlap recovery, slider carrying and pushing, elevator obstruction, boss hiding and protection, all six climbing ledges, and death/victory restarts. Full manual gameplay testing is still separate.
+
+Validation: the Strict game build passed with zero warnings and errors. Boss-stage, climbing-route, restart, and crate-color suites passed. The older crumbling suite passed its contact/lifecycle checks but failed its randomized-layout assertion: `Level.cs` already has `CrumblingPlatformLayout.Apply` commented out. That unrelated layout feature was not enabled or removed by this fix.

@@ -27,7 +27,6 @@ namespace ArmadilloGame.Entities
             float gravity = Physics.DefaultGravity, Func<ISprite> createExplosion = null,
             
         CollisionManager collisionManager = null,
-        bool canDestroyMorphBallCrates = false,
         Action onExploded = null)
         {
             Position = position;
@@ -37,7 +36,6 @@ namespace ArmadilloGame.Entities
             this.collisionManager = collisionManager ?? new CollisionManager(960, 540);
             this.collisionManager.SetBlocks(this, blocks ?? Array.Empty<IBlock>());
             this.createExplosion = createExplosion ?? (() => ProjectileSpriteFactory.Instance.CreateExplosionSprite());
-            CanDestroyMorphBallCrates = canDestroyMorphBallCrates;
             this.onExploded = onExploded;
             timer = FuseTime;
             hasExploded = false;
@@ -54,7 +52,6 @@ namespace ArmadilloGame.Entities
 
         public bool IsExploding => IsActive && hasExploded;
 
-        public bool CanDestroyMorphBallCrates { get; }
 
         public void DamageEnemy(IEnemy enemy)
         {

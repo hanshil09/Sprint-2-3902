@@ -181,8 +181,8 @@ namespace ArmadilloGame.UI
             DrawHelpLine(spriteBatch, "STATUS", $"Medkits {player.Inventory.MedkitCount}   Shields {player.Inventory.ShieldCount}   Energon {player.Inventory.EnergonCount}", 263);
             DrawHelpLine(spriteBatch, "SYSTEM", "TAB map / loadout   M mute   F2 selfie   F3 gallery", 291);
             DrawHelpLine(spriteBatch, "DEV", "` toggles dev testing keys", 319);
-            DrawHelpLine(spriteBatch, "CRATES", "Green: Health   Red: Energon   Orange-red: Morph Ball bomb", 347);
-            DrawHelpLine(spriteBatch, "CRATES", "Roll into metal cases   Shoot or bomb ordinary crates", 375);
+            DrawHelpLine(spriteBatch, "CRATES", "Red crates: weapon attacks   Green crates: ball form", 347);
+            DrawHelpLine(spriteBatch, "CRATES", "Roll into green crates; all maze crates are green", 375);
             DrawHelpLine(spriteBatch, "GOAL", objective, 403);
         }
 

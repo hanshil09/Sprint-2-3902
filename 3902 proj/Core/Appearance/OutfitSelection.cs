@@ -8,7 +8,7 @@ namespace ArmadilloGame.Core;
 // One selection is shared by the outfit menu and every player presentation.
 internal sealed class OutfitSelection
 {
-    public sealed record Option(string Name, string Asset, Texture2D Texture);
+    internal sealed record Option(string Name, string Asset, Texture2D Texture);
     public static Rectangle PreviewSource => new Rectangle(8, 64, 62, 92);
     public static Rectangle BallSource => new Rectangle(662, 116, 42, 42);
     private readonly Option[] outfits;

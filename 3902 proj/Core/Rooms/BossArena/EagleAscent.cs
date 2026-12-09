@@ -19,9 +19,9 @@ internal sealed class EagleAscent
     }
     public bool HasStarted { get; private set; }
     public bool ReachedSummit { get; private set; }
-    public void Update(GameTime time, bool allowStart = true)
+    public void Update(GameTime time)
     {
-        if (!HasStarted && allowStart && boss.IsEnraged)
+        if (!HasStarted && boss.IsEnraged)
         {
             HasStarted = true;
             boss.IsHidden = true;

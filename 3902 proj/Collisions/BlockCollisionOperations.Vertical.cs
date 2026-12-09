@@ -1,0 +1,74 @@
+using System;
+using System.Collections.Generic;
+using ArmadilloGame.Entities;
+using Microsoft.Xna.Framework;
+using ArmadilloGame.Interfaces;
+
+namespace ArmadilloGame.Collisions
+{
+    internal static partial class BlockCollisionOperations
+    {
+        public static Vector2 MoveVertically(Vector2 position, int width, int height, float distance,
+            float minimumY, float maximumY, IReadOnlyList<IBlock> blocks)
+        {
+            float startY = position.Y;
+            float desiredY = MathHelper.Clamp(startY + distance, minimumY, maximumY);
+            float resolvedY = desiredY;
+            foreach (IBlock block in blocks)
+            {
+                Rectangle bounds = block.Bounds;
+                if (!block.IsSolid || !OverlapsHorizontally(position.X, width, bounds))
+                {
+                    continue;
+                }
+
+                if (distance > 0 && startY + height <= bounds.Top && desiredY + height > bounds.Top)
+                {
+                    resolvedY = Math.Min(resolvedY, bounds.Top - height);
+                }
+                else if (distance < 0 && startY >= bounds.Bottom && desiredY < bounds.Bottom)
+                {
+                    resolvedY = Math.Max(resolvedY, bounds.Bottom);
+                }
+            }
+            position.Y = MathHelper.Clamp(resolvedY, minimumY, maximumY);
+            return position;
+        }
+
+        public static Vector2 ResolveVerticalMovement(Vector2 previousPosition, Vector2 desiredPosition,
+            int width, int height, float verticalVelocity, IReadOnlyList<IBlock> blocks, float footInset,
+            out bool isOnGround, out IBlock supportingBlock)
+        {
+            float desiredY = desiredPosition.Y;
+            isOnGround = false;
+            supportingBlock = null;
+            foreach (IBlock block in blocks)
+            {
+                Rectangle bounds = block.Bounds;
+                if (!block.IsSolid || !OverlapsHorizontally(previousPosition.X, width, bounds))
+                {
+                    continue;
+                }
+
+                if (verticalVelocity >= 0 && width > 2 * footInset
+                    && OverlapsHorizontally(previousPosition.X + footInset, width - 2 * footInset, bounds)
+                    && previousPosition.Y + height <= bounds.Top
+                    && desiredY + height >= bounds.Top)
+                {
+                    desiredY = bounds.Top - height;
+                    isOnGround = true;
+                    supportingBlock = block;
+                }
+                else if (verticalVelocity < 0
+                    && previousPosition.Y >= bounds.Bottom
+                    && desiredY <= bounds.Bottom)
+                {
+                    desiredY = Math.Max(desiredY, bounds.Bottom);
+                }
+            }
+            desiredPosition.Y = desiredY;
+            return desiredPosition;
+        }
+
+    }
+}

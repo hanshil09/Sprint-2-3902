@@ -44,17 +44,6 @@ namespace ArmadilloGame.Entities
 
         public ItemKind ItemKind => itemKind;
 
-        public bool TryBreakFromRoll()
-        {
-            if (Kind is not (BlockKind.ReinforcedCrate or BlockKind.MorphBallCrate) || IsDestroyed)
-            {
-                return false;
-            }
-
-            Break();
-            return true;
-        }
-
         public bool TryReleaseItem(out ItemKind kind)
         {
             kind = itemKind;
