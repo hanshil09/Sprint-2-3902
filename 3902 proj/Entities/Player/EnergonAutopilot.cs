@@ -18,8 +18,14 @@ internal sealed class EnergonAutopilot
     private WeaponKind weapon;
 
     public bool Active => remaining > 0;
-    public string Status => Active ? FormattableString.Invariant($"G: AUTOPILOT {remaining:0.0}s")
-        : messageTime > 0 ? message : "G: Use Energon";
+    public string Status
+    {
+        get
+        {
+            if (Active) return FormattableString.Invariant($"G: AUTOPILOT {remaining:0.0}s");
+            return messageTime > 0 ? message : "G: Use Energon";
+        }
+    }
 
     public bool TryStart(IPlayer player, WeaponKind equipped, Room room, Rectangle view)
     {
@@ -27,7 +33,7 @@ internal sealed class EnergonAutopilot
         if (player.Inventory.EnergonCount == 0) return Reject("G: No Energon");
         if (player.IsInBallForm) return Reject("G: Stand to use Energon");
         if (!HasAmmo(player, equipped)) return Reject("G: Weapon is empty");
-        if (FindAim(player, equipped, room, view) == null) return Reject("G: No clear target");
+        if (EnergonAim.Find(player, equipped, room, view) == null) return Reject("G: No clear target");
         if (!player.TryUseEnergon()) return false;
 
         weapon = equipped;
@@ -45,7 +51,7 @@ internal sealed class EnergonAutopilot
         if (!Active) return;
 
         cooldown -= seconds;
-        if (!HasAmmo(player, weapon) || FindAim(player, weapon, room, view) is not Aim aim) return;
+        if (!HasAmmo(player, weapon) || EnergonAim.Find(player, weapon, room, view) is not EnergonAim aim) return;
 
         player.SetAimTarget(aim.Position);
         Approach(player, aim.Target, room.Level.Blocks);
@@ -76,60 +82,6 @@ internal sealed class EnergonAutopilot
 
     private static bool HasAmmo(IPlayer player, WeaponKind weapon) =>
         player.IsWeaponUnlocked(weapon) && (player.WeaponHasUnlimitedAmmo(weapon) || player.WeaponAmmo(weapon) > 0);
-
-    private static Aim? FindAim(IPlayer player, WeaponKind weapon, Room room, Rectangle view)
-    {
-        float range = weapon switch
-        {
-            WeaponKind.Shotgun => WeaponTuning.ShotgunRange,
-            WeaponKind.Boomerang => WeaponTuning.BoomerangPreviewLength,
-            WeaponKind.Pistol => WeaponTuning.PistolPreviewLength,
-            _ => 350f
-        };
-        float nearest = range * range;
-        Vector2 origin = player.Center;
-        Aim? aim = null;
-        foreach (IGameObject obj in room.GetCollisionObjects(player))
-        {
-            if (obj is not IEnemy { IsDestroyed: false } enemy) continue;
-            Rectangle bounds = enemy.Bounds;
-            if (bounds.IsEmpty || !view.Intersects(bounds)) continue;
-
-            Vector2 target = bounds.Center.ToVector2();
-            float distance = Vector2.DistanceSquared(origin, target);
-            if (distance >= nearest || !HasClearLine(origin, target, room.Level.Blocks)) continue;
-
-            nearest = distance;
-            if (weapon == WeaponKind.Molotov)
-            {
-                float flightTime = MathF.Sqrt(distance) / WeaponTuning.MolotovMaxSpeed;
-                aim = new Aim(target, target - new Vector2(0, player.Gravity * flightTime * flightTime / 2));
-            }
-            else
-            {
-                aim = new Aim(target, target);
-            }
-        }
-        return aim;
-    }
-
-    private static bool HasClearLine(Vector2 origin, Vector2 target, IReadOnlyList<IBlock> blocks)
-    {
-        Vector2 offset = target - origin;
-        float distance = offset.Length();
-        if (distance < 1f) return false;
-
-        Ray ray = new Ray(new Vector3(origin, 0), new Vector3(offset / distance, 0));
-        foreach (IBlock block in blocks)
-        {
-            if (!block.IsSolid) continue;
-            Rectangle bounds = block.Bounds;
-            var box = new BoundingBox(new Vector3(bounds.Left, bounds.Top, -1),
-                new Vector3(bounds.Right, bounds.Bottom, 1));
-            if (ray.Intersects(box) is float hit && hit < distance) return false;
-        }
-        return true;
-    }
 
     private static bool RecallOrWait(Room room)
     {
@@ -167,6 +119,4 @@ internal sealed class EnergonAutopilot
         }
         if (supported && groundAhead) player.Move(step > 0 ? Direction.Right : Direction.Left);
     }
-
-    private readonly record struct Aim(Vector2 Target, Vector2 Position);
 }

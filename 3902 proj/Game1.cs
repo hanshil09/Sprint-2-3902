@@ -40,14 +40,9 @@ namespace ArmadilloGame
         private SpriteBatch spriteBatch;
         private RenderTarget2D sceneTarget;
 
-        private Texture2D backgroundTexture;
         private Texture2D titleTexture;
 
-        private ShadowRenderer shadowRenderer;
-        private FilmGrainRenderer gameplayFilmGrain;
-        private BackgroundRenderer backgroundRenderer;
-        private CloudRenderer cloudRenderer;
-        private MazeFogRenderer mazeFogRenderer;
+        private RoomSceneRenderer roomSceneRenderer;
         private WeaponUnlockPopup weaponUnlockPopup;
 
         // Game states
@@ -376,17 +371,6 @@ namespace ArmadilloGame
 
             titleTexture = Content.Load<Texture2D>("Sprites/backgrounds/dilloStartTest");
 
-            gameplayFilmGrain = new FilmGrainRenderer(GraphicsDevice)
-            {
-                Intensity = 0.02f
-            };
-
-            // Load the repeating background.
-            backgroundTexture = Content.Load<Texture2D>("Sprites/Brown");
-            backgroundRenderer = new BackgroundRenderer(backgroundTexture);
-            cloudRenderer = new CloudRenderer(GraphicsDevice);
-
-
             shotgun = new ShotgunAbility(
                 Content.Load<Texture2D>("Sprites/Shotgun-helper"),
                 Content.Load<Texture2D>("Sprites/Shotgun-weapon"));
@@ -408,8 +392,9 @@ namespace ArmadilloGame
             ItemSpriteFactory.Instance.LoadAllTextures(Content);
 
             SpriteFont uiFont = Content.Load<SpriteFont>("Fonts/Controls");
-            mazeFogRenderer = new MazeFogRenderer(GraphicsDevice, uiFont);
             SpriteFont uiFontLarge = Content.Load<SpriteFont>("Fonts/Controls-Large");
+            roomSceneRenderer = new RoomSceneRenderer(spriteBatch, new Point(ScreenWidth, ScreenHeight),
+                Content.Load<Texture2D>("Sprites/Brown"), uiFont);
 
             controlsOverlay = new ControlsOverlay(uiFontLarge, GraphicsDevice);
             weaponUnlockPopup = new WeaponUnlockPopup(GraphicsDevice, uiFontLarge);
@@ -424,15 +409,6 @@ namespace ArmadilloGame
             victoryState = new VictoryState(GraphicsDevice, wantedPoster, uiFontLarge,
                 new Point(ScreenWidth, ScreenHeight), DrawVictoryWorld, ResetGame, Exit, ToggleMute,
                 OpenGallery, () => audio.Play(GameSound.Victory), audio.PlayShutter);
-
-            shadowRenderer = new ShadowRenderer(
-            GraphicsDevice,
-            spriteBatch,
-            ScreenWidth,
-            ScreenHeight);
-            shadowRenderer.Opacity = 0.02f;
-            shadowRenderer.Spread = 10;
-            shadowRenderer.Offset = new Vector2(0f, 5f);
 
             menuState = new MenuState(
                 controlsOverlay,
@@ -496,7 +472,7 @@ namespace ArmadilloGame
 
 
             gameplayState = new GameplayState(
-                gameTime => gameplayFilmGrain.Update(gameTime),
+                roomSceneRenderer.UpdateGameplayEffects,
                 () => shotgun.SetAim(Keyboard.GetState()),
                 () => shotgun.Active,
                 gameTime => shotgun.Update(gameTime),
@@ -528,8 +504,7 @@ namespace ArmadilloGame
         protected override void Update(GameTime gameTime)
         {
             audio.UpdateUnlockMusic(gameTime);
-            cloudRenderer?.Update(gameTime);
-            mazeFogRenderer?.Update(gameTime);
+            roomSceneRenderer?.Update(gameTime);
             if (State == GameState.Gameplay && weaponUnlockPopup?.IsOpen == true)
             {
                 MouseState mouse = Mouse.GetState();
@@ -561,26 +536,6 @@ namespace ArmadilloGame
             audio.SetCampCrackleVolume(volume);
         }
 
-        private void CaptureGameplayShadows(Room room, Matrix view, Action<SpriteBatch> drawEnemies, Action<SpriteBatch> drawActors)
-        {
-            shadowRenderer.Capture(spriteBatch =>
-            {
-                // Blocks
-                foreach (IBlock block in room.Level.Blocks)
-                {
-                    block.Draw(spriteBatch);
-                }
-
-                // Items
-                foreach (IItem item in room.Level.Items)
-                {
-                    item.Draw(spriteBatch);
-                }
-
-                drawEnemies(spriteBatch);
-                drawActors(spriteBatch);
-            }, view);
-        }
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -595,10 +550,7 @@ namespace ArmadilloGame
                 victoryState?.Dispose();
 
                 // Rendering
-                shadowRenderer?.Dispose();
-                gameplayFilmGrain?.Dispose();
-                cloudRenderer?.Dispose();
-                mazeFogRenderer?.Dispose();
+                roomSceneRenderer?.Dispose();
                 weaponUnlockPopup?.Dispose();
 
                 // Gameplay systems
@@ -664,55 +616,20 @@ namespace ArmadilloGame
         private void DrawWorldFromCamera(Room room, Camera2D viewCamera, Action<SpriteBatch> drawEnemies,
             Action<SpriteBatch> drawActors, bool showArenaHud = true)
         {
-            Matrix view = viewCamera.GetViewMatrix();
-            Rectangle viewBounds = viewCamera.ViewBounds;
-            CaptureGameplayShadows(room, view, drawEnemies ?? room.DrawEnemies, drawActors ?? Player.Draw);
-            GraphicsDevice.Clear(GameplayColor);
-
-            // Background
-            spriteBatch.Begin(
-                samplerState: SamplerState.PointClamp,
-                transformMatrix: view);
-
-            backgroundRenderer.Draw(
-                spriteBatch,
-                viewBounds,
-                roomManager.ActiveRoomIndex);
-
-            spriteBatch.End();
-            cloudRenderer.Draw(
-                spriteBatch,
-                viewBounds,
-                view,
-                roomManager.ActiveRoomIndex);
-
-            // Shadows
-            shadowRenderer.Draw();
-
-            // World objects
-            spriteBatch.Begin(
-                samplerState: SamplerState.PointClamp,
-                transformMatrix: view);
-
-            room.Draw(spriteBatch, drawEnemies, showArenaHud);
-            campRenderer.Draw(spriteBatch, checkpoints.Camp, checkpoints.IsActive);
-            barrelStorm.DrawParticles(spriteBatch);
-            if (drawActors == null)
+            Action<SpriteBatch> drawRoomActors = drawActors ?? DrawGameplayActors;
+            roomSceneRenderer.Draw(room, roomManager.ActiveRoomIndex, Player, viewCamera, GameplayColor, batch =>
             {
-                DrawAimPreview();
-                Player.Draw(spriteBatch);
-                shotgun.Draw(spriteBatch, Player);
-            }
-            else drawActors(spriteBatch);
+                campRenderer.Draw(batch, checkpoints.Camp, checkpoints.IsActive);
+                barrelStorm.DrawParticles(batch);
+                drawRoomActors(batch);
+            }, drawActors ?? Player.Draw, drawEnemies, showArenaHud);
+        }
 
-            spriteBatch.End();
-
-            mazeFogRenderer.Draw(spriteBatch, room, Player, viewBounds, view);
-
-            // Screen effects
-            gameplayFilmGrain.Draw(
-                spriteBatch,
-                new Rectangle(0, 0, ScreenWidth, ScreenHeight));
+        private void DrawGameplayActors(SpriteBatch batch)
+        {
+            DrawAimPreview();
+            Player.Draw(batch);
+            shotgun.Draw(batch, Player);
         }
 
         private void DrawBossIntroWorld(float focus, float shake, Action<SpriteBatch> drawProps)

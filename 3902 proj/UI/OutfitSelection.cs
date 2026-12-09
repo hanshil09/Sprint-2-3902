@@ -4,7 +4,7 @@ namespace ArmadilloGame.UI;
 
 internal sealed class OutfitSelection
 {
-    public sealed record Option(string Name, Texture2D Texture);
+    internal sealed record Option(string Name, Texture2D Texture);
     private readonly Option[] outfits;
 
     public OutfitSelection(Option defaultOutfit, Option blue, Option blackAndWhite)

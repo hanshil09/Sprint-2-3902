@@ -65,7 +65,10 @@ internal sealed partial class MenuState : IGameState
         {
             keyboard.RegisterSinglePressCommand(Keys.Enter, new GameActionCommand(start));
             outfitMenu?.Open();
-            keyboard.RegisterSinglePressCommand(new GameActionCommand(overlay.ToggleHelp), Keys.F1, Keys.H);
+            if (overlay != null)
+            {
+                keyboard.RegisterSinglePressCommand(new GameActionCommand(overlay.ToggleHelp), Keys.F1, Keys.H);
+            }
         }
         else
         {
