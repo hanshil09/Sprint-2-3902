@@ -44,14 +44,13 @@ internal sealed partial class PlayerHud
     private const int SlotTop = PanelTop + 7;
 
     private static readonly Color PanelColor =
-        new Color(0, 0, 0, 220);
+        new Color(21, 14, 12, 248);
+
+    private static readonly Color AccentColor =
+        new Color(144, 91, 53);
 
     private static readonly Color TextColor =
         new Color(226, 201, 164);
-
-    // Muted red used for HUD borders.
-    private static readonly Color AccentColor =
-        new Color(170, 55, 60);
 
     private static readonly Color SelectedColor =
         new Color(241, 174, 89);
@@ -70,7 +69,7 @@ internal sealed partial class PlayerHud
         ".XXXX......",
         "XX...XXXXXX",
         "XX...XXXXXX",
-        ".XXXX......"
+        ".XXXX....XX"
     };
 
     private readonly SpriteFont font;

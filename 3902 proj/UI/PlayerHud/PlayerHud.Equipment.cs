@@ -30,9 +30,9 @@ internal sealed partial class PlayerHud
             ammo, selected: true, empty: ammo == "0");
 
         PlayerInventoryView inventory = player.Inventory;
-        DrawItemSlot(spriteBatch, 1, medkitIcon, inventory.MedkitCount, "Medkit", "C");
-        DrawItemSlot(spriteBatch, 2, shieldIcon, inventory.ShieldCount, "Shield", "V");
-        DrawItemSlot(spriteBatch, 3, energonIcon, inventory.EnergonCount, "Energon", "G");
+        DrawItemSlot(spriteBatch, 1, medkitIcon, inventory.MedkitCount, "Med Worm", "C");
+        DrawItemSlot(spriteBatch, 2, shieldIcon, inventory.ShieldCount, "Bug Shield", "V");
+        DrawItemSlot(spriteBatch, 3, energonIcon, inventory.EnergonCount, "Magic", "G");
     }
 
     private void DrawItemSlot(SpriteBatch spriteBatch, int index, ISprite icon, int count, string label, string key) =>

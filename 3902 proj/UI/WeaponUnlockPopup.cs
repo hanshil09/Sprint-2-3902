@@ -6,6 +6,8 @@ using Microsoft.Xna.Framework.Input;
 using ArmadilloGame.Core;
 using ArmadilloGame.Factories;
 using ArmadilloGame.Interfaces;
+using System.IO;
+using System.Linq;
 
 namespace ArmadilloGame.UI;
 
@@ -21,11 +23,18 @@ internal sealed partial class WeaponUnlockPopup : IDisposable
     private MouseState previousMouse;
     private float elapsed;
     private Rectangle continueButton;
+
+    private readonly GraphicsDevice graphicsDevice;
+    private Texture2D[] animationFrames = Array.Empty<Texture2D>();
+
+    private const float AnimationFrameDuration = 1f / 15f;
     public bool IsOpen { get; private set; }
 
     public WeaponUnlockPopup(GraphicsDevice device, SpriteFont font)
     {
+        graphicsDevice = device;
         this.font = font;
+
         pixel = new Texture2D(device, 1, 1);
         pixel.SetData(new[] { Color.White });
     }
@@ -52,6 +61,7 @@ internal sealed partial class WeaponUnlockPopup : IDisposable
             kind = ItemKind.MolotovPickup;
         }
         icon = ItemSpriteFactory.Instance.CreateItemSprite(kind);
+        LoadWeaponAnimation();
         elapsed = 0;
         previousKeys = Keyboard.GetState();
         previousMouse = Mouse.GetState();
@@ -86,8 +96,54 @@ internal sealed partial class WeaponUnlockPopup : IDisposable
         IsOpen = false;
     }
 
+    private void LoadWeaponAnimation()
+    {
+        // Molotov uses the extracted bomb video frames.
+        string folder = weapon switch
+        {
+            WeaponKind.Molotov => "bomb",
+            WeaponKind.Shotgun => "shotgun",
+            WeaponKind.Pistol => "pistol",
+            _ => null
+        };
+
+        if (folder == null)
+        {
+            animationFrames = Array.Empty<Texture2D>();
+            return;
+        }
+
+        string directory = Path.Combine(
+            AppContext.BaseDirectory,
+            "Content",
+            "Videos",
+            "tutVids",
+            folder);
+
+        if (!Directory.Exists(directory))
+        {
+            throw new DirectoryNotFoundException(
+                $"Weapon animation folder not found: {directory}");
+        }
+
+        animationFrames = Directory.GetFiles(directory, "*.png")
+            .OrderBy(file => file, StringComparer.OrdinalIgnoreCase)
+            .Select(file =>
+            {
+                using FileStream stream = File.OpenRead(file);
+                return Texture2D.FromStream(graphicsDevice, stream);
+            })
+            .ToArray();
+    }
+
     private static Rectangle ButtonBounds(Rectangle view) =>
         new Rectangle(view.Center.X - 120, view.Center.Y + 108, 240, 44);
 
-    public void Dispose() => pixel.Dispose();
+    public void Dispose()
+    {
+        foreach (Texture2D frame in animationFrames)
+            frame.Dispose();
+
+        pixel.Dispose();
+    }
 }
