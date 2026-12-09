@@ -1,4 +1,5 @@
 using ArmadilloGame.Entities;
+using ArmadilloGame.Factories;
 using ArmadilloGame.Interfaces;
 using ArmadilloGame.Sprites;
 using ArmadilloGame.Rendering;
@@ -10,7 +11,7 @@ namespace ArmadilloGame.UI;
 
 internal sealed partial class PlayerHud
 {
-    private void DrawPlayerStatus(
+    private static void DrawPlayerStatus(
         SpriteBatch spriteBatch,
         IPlayerHudInfo player)
     {
@@ -49,7 +50,7 @@ internal sealed partial class PlayerHud
 
         // Draw the original portrait sprite from its spritesheet.
         spriteBatch.Draw(
-            portraitTexture,
+            PlayerSpriteFactory.Instance.OutfitTexture,
             portrait,
             PortraitSource,
             Color.White);

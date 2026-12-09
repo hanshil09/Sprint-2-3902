@@ -56,6 +56,7 @@ namespace ArmadilloGame
 
         private TitleScreenState titleScreenState;
         private MenuState menuState;
+        private OutfitSelection outfits;
         private GameplayState gameplayState;
         private MapState mapState;
         private SelfieState selfieState;
@@ -313,6 +314,13 @@ namespace ArmadilloGame
             Window.Title = GameplayTitle;
         }
 
+        private void StartSelectedOutfit()
+        {
+            PlayerSpriteFactory.Instance.SelectOutfit(outfits.Selected.Texture);
+            if (Player is Player playerStartingRun) playerStartingRun.RefreshAppearance();
+            StartGame();
+        }
+
         public void ResetGame()
         {
             audio.StopMusic();
@@ -387,6 +395,10 @@ namespace ArmadilloGame
 
             SpriteAtlas.LoadAllTextures(Content);
             PlayerSpriteFactory.Instance.LoadAllTextures(Content);
+            outfits = new OutfitSelection(
+                new OutfitSelection.Option("Default", PlayerSpriteFactory.Instance.OutfitTexture),
+                new OutfitSelection.Option("Blue", Content.Load<Texture2D>("Sprites/dilloCostumes/dilloBlue")),
+                new OutfitSelection.Option("Black & White", Content.Load<Texture2D>("Sprites/dilloCostumes/dilloBW")));
             EnemySpriteFactory.Instance.LoadAllTextures(Content);
             ProjectileSpriteFactory.Instance.LoadAllTextures(Content);
 
@@ -425,7 +437,7 @@ namespace ArmadilloGame
             menuState = new MenuState(
                 controlsOverlay,
                 GraphicsDevice,
-                StartGame,
+                StartSelectedOutfit,
                 ResetGame,
                 ToggleMute,
                 Exit,
@@ -433,8 +445,8 @@ namespace ArmadilloGame
                 () => Player,
                 MenuColor,
                 ReturnToCamp,
-                () => checkpoints.ActiveRoom.HasValue, outfitMenu: new OutfitMenu(uiFontLarge,
-                    Content.Load<Texture2D>("Sprites/dilloSpriteTest2"), controlsOverlay, StartGame));
+                () => checkpoints.ActiveRoom.HasValue,
+                outfitMenu: new OutfitMenu(uiFontLarge, outfits, controlsOverlay, StartSelectedOutfit));
 
             titleScreenState = new TitleScreenState(
                 titleTexture,
@@ -467,10 +479,7 @@ namespace ArmadilloGame
                 ToggleMute,
                 MenuColor);
 
-            Texture2D playerPortrait = Content.Load<Texture2D>(
-                "Sprites/dilloSpriteTest2");
-
-            playerHud = new PlayerHud(Content.Load<SpriteFont>("Fonts/Hud"), playerPortrait);
+            playerHud = new PlayerHud(Content.Load<SpriteFont>("Fonts/Hud"));
             aimPreview = new AimPreview(GraphicsDevice);
 
             mapState = new MapState(

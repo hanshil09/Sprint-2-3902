@@ -295,6 +295,33 @@
 /processorParam:Version=3.8.5.1
 /build:Sprites/castle-tileset.png
 
+#begin Sprites/dilloCostumes/dilloDefault.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Sprites/dilloCostumes/dilloDefault.png
+
+#begin Sprites/dilloCostumes/dilloBlue.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Sprites/dilloCostumes/dilloBlue.png
+
+#begin Sprites/dilloCostumes/dilloBW.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Sprites/dilloCostumes/dilloBW.png
+
 #begin Sprites/dilloSpriteTest2.png
 /importer:TextureImporter
 /processor:TextureProcessor

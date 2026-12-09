@@ -74,16 +74,14 @@ internal sealed partial class PlayerHud
     };
 
     private readonly SpriteFont font;
-    private readonly Texture2D portraitTexture;
     private readonly ISprite medkitIcon;
     private readonly ISprite shieldIcon;
     private readonly ISprite energonIcon;
     private readonly ISprite shotgunIcon;
 
-    public PlayerHud(SpriteFont font, Texture2D portraitTexture)
+    public PlayerHud(SpriteFont font)
     {
         this.font = font;
-        this.portraitTexture = portraitTexture;
         ItemSpriteFactory itemSprites = ItemSpriteFactory.Instance;
         medkitIcon = itemSprites.CreateItemSprite(ItemKind.Medkit);
         shieldIcon = itemSprites.CreateItemSprite(ItemKind.Shield);

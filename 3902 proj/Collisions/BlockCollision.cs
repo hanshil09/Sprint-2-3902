@@ -150,7 +150,7 @@ namespace ArmadilloGame.Collisions
 
         private static void RefreshGroundState(Player player)
         {
-            player.RefreshGroundState();
+            player.RefreshAppearance();
         }
 
         private Vector2 MovePlayerHorizontally(Player player, float distance, IReadOnlyList<IBlock> blocks)

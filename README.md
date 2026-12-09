@@ -21,7 +21,7 @@ Install the .NET 9 SDK. Open a terminal in the repository folder and run:
 dotnet run --project "3902 proj/3902 proj.csproj"
 ```
 
-Press Enter to move through the start screens and begin playing.
+Press Enter to open the outfit screen. Click either arrow or press Left or Right to choose Default, Blue, or Black & White, then start the game.
 
 ## Controls
 

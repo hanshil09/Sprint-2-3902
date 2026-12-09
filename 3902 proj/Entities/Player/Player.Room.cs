@@ -38,7 +38,7 @@ internal partial class Player
         SpeedScale = 1f;
     }
 
-    internal void RefreshGroundState() => form.RefreshSprite();
+    internal void RefreshAppearance() => form.RefreshSprite();
     public void SetState(IPlayerState newState) => form.SetState(newState);
 
     public void Update(GameTime gameTime)

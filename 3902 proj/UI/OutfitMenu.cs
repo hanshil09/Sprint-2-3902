@@ -9,20 +9,19 @@ namespace ArmadilloGame.UI;
 internal sealed partial class OutfitMenu
 {
     private readonly SpriteFont font;
-    private readonly Texture2D playerTexture;
     private readonly ControlsOverlay overlay;
     private readonly Action start;
-    private readonly OutfitSelection selection = new();
+    private readonly OutfitSelection selection;
     private KeyboardState previousKeyboard;
     private MouseState previousMouse;
     private Rectangle panel;
     private Rectangle startButton;
     private readonly Rectangle[] arrows = new Rectangle[2];
 
-    public OutfitMenu(SpriteFont font, Texture2D playerTexture, ControlsOverlay overlay, Action start)
+    public OutfitMenu(SpriteFont font, OutfitSelection selection, ControlsOverlay overlay, Action start)
     {
         this.font = font;
-        this.playerTexture = playerTexture;
+        this.selection = selection;
         this.overlay = overlay;
         this.start = start;
     }
@@ -43,11 +42,11 @@ internal sealed partial class OutfitMenu
         }
     }
 
-    public void Update(Viewport viewport)
+    public void Update(Viewport viewport) => Update(viewport, Keyboard.GetState(), Mouse.GetState());
+
+    private void Update(Viewport viewport, KeyboardState keys, MouseState mouse)
     {
         Layout(viewport);
-        KeyboardState keys = Keyboard.GetState();
-        MouseState mouse = Mouse.GetState();
         if (Pressed(keys, Keys.Left))
         {
             selection.Change(-1);

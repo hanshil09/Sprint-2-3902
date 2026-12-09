@@ -65,12 +65,16 @@ namespace ArmadilloGame.Factories
         }
 
         public static PlayerSpriteFactory Instance => instance;
+        public static Rectangle OutfitPreviewFrame => IdleFrames[0];
+        public Texture2D OutfitTexture => dilloSpriteSheet;
 
         public void LoadAllTextures(ContentManager content)
         {
             dilloSpriteSheet = content.Load<Texture2D>(
-                "Sprites/dilloSpriteTest2");
+                "Sprites/dilloCostumes/dilloDefault");
         }
+
+        public void SelectOutfit(Texture2D texture) => dilloSpriteSheet = texture;
 
         private static SpriteEffects GetFlipEffect(bool facingLeft)
         {
