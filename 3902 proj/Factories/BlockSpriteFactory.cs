@@ -10,6 +10,7 @@ namespace ArmadilloGame.Factories
 {
     internal class BlockSpriteFactory
     {
+        private static readonly Color EnergonCrateTint = new Color(255, 79, 94);
         public const int BlockSize = 32;
         private const int GoalHeight = 64;
         private const double GoalFrameTime = 160;
@@ -82,7 +83,7 @@ namespace ArmadilloGame.Factories
             Rectangle frame = reinforced
                 ? new Rectangle(102, 15, 16, 17)
                 : new Rectangle(71, 15, 16, 17);
-            Color tint = reinforced
+            Color tint = kind == ItemKind.Energon ? EnergonCrateTint : reinforced
                 ? Color.White
                 : requiresMorphBall ? Color.OrangeRed
                 : kind == ItemKind.HealthCell ? Color.LightGreen : Color.Gold;

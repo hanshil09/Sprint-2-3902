@@ -33,16 +33,15 @@ internal sealed partial class PlayerHud
     private const int HealthHeartCount = 5;
 
     // Horizontal equipment panel.
-    private const int EquipmentLeft = 730;
-    private const int EquipmentWidth = 207;
-    private const int EquipmentHeight = 68;
+    private const int EquipmentLeft = 656;
+    private const int EquipmentWidth = 290;
+    private const int EquipmentHeight = 80;
 
-    private const int SlotSize = 44;
-    private const int SlotGap = 5;
+    private const int SlotWidth = 64;
+    private const int SlotHeight = 66;
+    private const int SlotGap = 6;
     private const int SlotStartX = EquipmentLeft + 8;
-    private const int SlotTop = PanelTop + 12;
-
-    private const float FontSupersample = 20f / 48f;
+    private const int SlotTop = PanelTop + 7;
 
     private static readonly Color PanelColor =
         new Color(0, 0, 0, 220);
@@ -54,9 +53,8 @@ internal sealed partial class PlayerHud
     private static readonly Color AccentColor =
         new Color(170, 55, 60);
 
-    // Brighter red for the selected weapon.
     private static readonly Color SelectedColor =
-        new Color(220, 75, 80);
+        new Color(241, 174, 89);
 
     private static readonly Color EmptySlotColor =
         new Color(155, 134, 113);
@@ -80,6 +78,7 @@ internal sealed partial class PlayerHud
     private readonly ISprite medkitIcon;
     private readonly ISprite shieldIcon;
     private readonly ISprite energonIcon;
+    private readonly ISprite shotgunIcon;
 
     public PlayerHud(SpriteFont font, Texture2D portraitTexture)
     {
@@ -89,6 +88,7 @@ internal sealed partial class PlayerHud
         medkitIcon = itemSprites.CreateItemSprite(ItemKind.Medkit);
         shieldIcon = itemSprites.CreateItemSprite(ItemKind.Shield);
         energonIcon = itemSprites.CreateItemSprite(ItemKind.Energon);
+        shotgunIcon = itemSprites.CreateItemSprite(ItemKind.ShotgunPickup);
     }
 
     public void Draw(

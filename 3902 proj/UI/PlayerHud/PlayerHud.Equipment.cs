@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using ArmadilloGame.Core;
 using ArmadilloGame.Entities;
@@ -9,65 +10,69 @@ namespace ArmadilloGame.UI;
 
 internal sealed partial class PlayerHud
 {
+    private static readonly Color EquipmentFrame = new Color(144, 91, 53);
+    private static readonly Color SlotBorder = new Color(101, 74, 52);
+    private static readonly Color ItemBackground = new Color(29, 22, 20);
+    private static readonly Color WeaponBackground = new Color(57, 34, 25);
+    private static readonly Color BadgeBackground = new Color(13, 10, 9);
+
     private void DrawEquipment(SpriteBatch spriteBatch, IPlayerHudInfo player, WeaponSelection weapons)
     {
-        DrawPanel(spriteBatch, new Rectangle(EquipmentLeft, PanelTop, EquipmentWidth, EquipmentHeight));
+        var panel = new Rectangle(EquipmentLeft, PanelTop, EquipmentWidth, EquipmentHeight);
+        FillRoundedRectangle(spriteBatch, new Rectangle(panel.X + 2, panel.Y + 3, panel.Width, panel.Height),
+            Color.Black * 0.65f, 5);
+        DrawSlot(spriteBatch, panel, new Color(21, 14, 12, 248), EquipmentFrame, true);
 
-        Rectangle equipped = EquipmentSlot(0);
-        DrawSlot(spriteBatch, equipped, new Color(45, 45, 45), SelectedColor, true);
-        DrawSlotIcon(spriteBatch, equipped, weapons.SelectedPreview);
-        DrawSlotKey(spriteBatch, equipped, (weapons.SelectedIndex + 1).ToString(CultureInfo.InvariantCulture), SelectedColor);
-        WeaponKind equippedWeapon = weapons.SelectedKind;
-        string ammo = player.WeaponHasUnlimitedAmmo(equippedWeapon)
-            ? "INF"
-            : player.WeaponAmmo(equippedWeapon).ToString(CultureInfo.InvariantCulture);
-        DrawSlotCount(spriteBatch, equipped, ammo);
+        WeaponKind equipped = weapons.SelectedKind;
+        string ammo = player.WeaponHasUnlimitedAmmo(equipped) ? "INF" : CountText(player.WeaponAmmo(equipped));
+        ISprite weaponIcon = equipped == WeaponKind.Shotgun ? shotgunIcon : weapons.SelectedPreview;
+        DrawEquipmentSlot(spriteBatch, 0, weaponIcon, weapons.SelectedName, CountText(weapons.SelectedIndex + 1),
+            ammo, selected: true, empty: ammo == "0");
 
         PlayerInventoryView inventory = player.Inventory;
-        DrawInventorySlot(spriteBatch, EquipmentSlot(1), medkitIcon, inventory.MedkitCount, "MEDKIT", "C");
-        DrawInventorySlot(spriteBatch, EquipmentSlot(2), shieldIcon, inventory.ShieldCount, "SHIELD", "V");
-        DrawInventorySlot(spriteBatch, EquipmentSlot(3), energonIcon, inventory.EnergonCount, "ENERGON", "G");
+        DrawItemSlot(spriteBatch, 1, medkitIcon, inventory.MedkitCount, "Medkit", "C");
+        DrawItemSlot(spriteBatch, 2, shieldIcon, inventory.ShieldCount, "Shield", "V");
+        DrawItemSlot(spriteBatch, 3, energonIcon, inventory.EnergonCount, "Energon", "G");
     }
 
-    private static Rectangle EquipmentSlot(int index) =>
-        new Rectangle(SlotStartX + index * (SlotSize + SlotGap), SlotTop, SlotSize, SlotSize);
+    private void DrawItemSlot(SpriteBatch spriteBatch, int index, ISprite icon, int count, string label, string key) =>
+        DrawEquipmentSlot(spriteBatch, index, icon, label, key, CountText(count), selected: false, empty: count == 0);
 
-    private void DrawInventorySlot(SpriteBatch spriteBatch, Rectangle slot, ISprite icon,
-        int count, string label, string key = "")
+    private void DrawEquipmentSlot(SpriteBatch spriteBatch, int index, ISprite icon, string label,
+        string key, string count, bool selected, bool empty)
     {
-        DrawSlot(spriteBatch, slot, new Color(15, 15, 15), new Color(100, 85, 70), false);
+        var slot = new Rectangle(SlotStartX + index * (SlotWidth + SlotGap), SlotTop, SlotWidth, SlotHeight);
+        Color border = selected ? SelectedColor : SlotBorder;
+        DrawSlot(spriteBatch, slot, selected ? WeaponBackground : ItemBackground, border, selected);
 
-        if (count > 0)
-        {
-            DrawSlotIcon(spriteBatch, slot, icon);
-            DrawSlotCount(spriteBatch, slot, count.ToString(CultureInfo.InvariantCulture));
-        }
-        else
-        {
-            DrawCenteredText(spriteBatch, label, slot, EmptySlotColor, 0.38f);
-        }
+        var iconArea = new Rectangle(slot.X + 2, slot.Top + 15, slot.Width - 4, 34);
+        icon.Draw(spriteBatch, new Vector2(iconArea.Center.X - icon.Width / 2, iconArea.Center.Y - icon.Height / 2));
+        if (empty && !selected) Fill(spriteBatch, iconArea, Color.Black * 0.65f);
 
-        if (key.Length > 0) DrawSlotKey(spriteBatch, slot, key, TextColor);
+        var nameBand = new Rectangle(slot.X + 3, slot.Bottom - 17, slot.Width - 6, 14);
+        Fill(spriteBatch, new Rectangle(nameBand.X, nameBand.Y, nameBand.Width, 1), border);
+        DrawCenteredText(spriteBatch, label, nameBand, selected ? SelectedColor : TextColor);
+
+        var keyBadge = new Rectangle(slot.X + 4, slot.Y + 4, 14, 13);
+        int countWidth = Math.Clamp((int)MathF.Ceiling(font.MeasureString(count).X) + 6, 18, slot.Width - 24);
+        var countBadge = new Rectangle(slot.Right - countWidth - 4, slot.Y + 4, countWidth, 13);
+        Fill(spriteBatch, keyBadge, selected ? EquipmentFrame : SlotBorder);
+        Fill(spriteBatch, countBadge, BadgeBackground);
+        DrawCenteredText(spriteBatch, key, keyBadge, TextColor);
+        DrawCenteredText(spriteBatch, count, countBadge, empty ? EmptySlotColor : selected ? SelectedColor : TextColor);
     }
 
-    private static void DrawSlotIcon(SpriteBatch spriteBatch, Rectangle slot, ISprite icon)
+    public void DrawEquipmentHints(SpriteBatch spriteBatch, bool selfieNeedsSpace, bool muted, string energon, bool autopilot)
     {
-        Vector2 position = new Vector2(
-            slot.X + (slot.Width - icon.Width) / 2,
-            slot.Y + (slot.Height - icon.Height) / 2);
-        icon.Draw(spriteBatch, position);
+        int top = PanelTop + EquipmentHeight + 5;
+        var panel = new Rectangle(EquipmentLeft, top, EquipmentWidth, 33);
+        FillRoundedRectangle(spriteBatch, panel, new Color(20, 13, 11, 220), 4);
+        int x = panel.Left + 8;
+        DrawText(spriteBatch, selfieNeedsSpace ? "F2 Needs space" : "F2 Selfie", x, top + 2, TextColor);
+        DrawText(spriteBatch, "F3 Gallery", x + 105, top + 2, TextColor);
+        DrawText(spriteBatch, muted ? "M Sound off" : "M Sound on", x + 197, top + 2, TextColor);
+        DrawText(spriteBatch, energon, x, top + 17, autopilot ? SelectedColor : TextColor);
     }
 
-    private void DrawSlotKey(SpriteBatch spriteBatch, Rectangle slot, string key, Color color) =>
-        DrawText(spriteBatch, key, slot.Right - 10, slot.Y + 2, color, 0.32f);
-
-    private void DrawSlotCount(SpriteBatch spriteBatch, Rectangle slot, string text)
-    {
-        const float scale = 0.46f;
-        Vector2 size = font.MeasureString(text) * (scale * FontSupersample);
-        int x = slot.Right - (int)System.MathF.Ceiling(size.X) - 4;
-        int y = slot.Bottom - (int)System.MathF.Ceiling(size.Y) - 3;
-        Fill(spriteBatch, new Rectangle(x - 2, y, slot.Right - x, slot.Bottom - y - 2), PanelColor);
-        DrawText(spriteBatch, text, x, y, TextColor, scale);
-    }
+    private static string CountText(int count) => count.ToString(CultureInfo.InvariantCulture);
 }

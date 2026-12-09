@@ -470,7 +470,7 @@ namespace ArmadilloGame
             Texture2D playerPortrait = Content.Load<Texture2D>(
                 "Sprites/dilloSpriteTest2");
 
-            playerHud = new PlayerHud(uiFontLarge, playerPortrait);
+            playerHud = new PlayerHud(Content.Load<SpriteFont>("Fonts/Hud"), playerPortrait);
             aimPreview = new AimPreview(GraphicsDevice);
 
             mapState = new MapState(
@@ -779,21 +779,7 @@ namespace ArmadilloGame
                 controlsOverlay.DrawSmallText(spriteBatch, prompt, 26, 119, true);
             }
 
-            controlsOverlay.DrawSmallText(
-                spriteBatch,
-                selfieNeedsSpace ? "F2: Need clear ground" : "F2: Selfie",
-                728, 86, false);
-
-            controlsOverlay.DrawSmallText(
-                spriteBatch,
-                audio.IsMuted ? "M: Audio OFF" : "M: Audio ON",
-                820, 86, false);
-
-            controlsOverlay.DrawSmallText(
-                spriteBatch,
-                "F3: Gallery",
-                728, 100, false);
-            controlsOverlay.DrawSmallText(spriteBatch, autopilot.Status, 728, 114, autopilot.Active);
+            playerHud.DrawEquipmentHints(spriteBatch, selfieNeedsSpace, audio.IsMuted, autopilot.Status, autopilot.Active);
 
             if (roomManager.ActiveRoomIndex == 0 &&
                 room.Level.HasIntactReinforcedCrate)

@@ -189,6 +189,13 @@
 /processorParam:Version=3.8.5.1
 /build:Fonts/Controls-Large.spritefont
 
+#begin Fonts/Hud.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Hud.spritefont
+
 #begin Fonts/Controls.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
