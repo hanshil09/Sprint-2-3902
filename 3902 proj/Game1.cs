@@ -380,7 +380,7 @@ namespace ArmadilloGame
             SpriteAtlas.LoadAllTextures(Content);
             PlayerSpriteFactory.Instance.LoadAllTextures(Content);
             outfits = new OutfitSelection(
-                new OutfitSelection.Option("Default", PlayerSpriteFactory.Instance.OutfitTexture),
+                new OutfitSelection.Option("Classic", PlayerSpriteFactory.Instance.OutfitTexture),
                 new OutfitSelection.Option("Blue", Content.Load<Texture2D>("Sprites/dilloCostumes/dilloBlue")),
                 new OutfitSelection.Option("Black & White", Content.Load<Texture2D>("Sprites/dilloCostumes/dilloBW")));
             EnemySpriteFactory.Instance.LoadAllTextures(Content);

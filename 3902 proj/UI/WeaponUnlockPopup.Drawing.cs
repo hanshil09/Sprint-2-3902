@@ -7,28 +7,107 @@ namespace ArmadilloGame.UI;
 
 internal sealed partial class WeaponUnlockPopup
 {
+
     public void Draw(SpriteBatch batch, Rectangle view)
     {
         if (!IsOpen)
-        {
             return;
-        }
-        batch.Draw(pixel, view, Color.Black * 0.72f);
-        float slide = 1 - MathHelper.SmoothStep(0, 1, MathHelper.Clamp(elapsed / 0.35f, 0, 1));
-        var panel = new Rectangle(view.Center.X - 300, view.Center.Y - 185 + (int)(slide * 35), 600, 370);
-        batch.Draw(pixel, panel, Color.Goldenrod);
-        batch.Draw(pixel, new Rectangle(panel.X + 3, panel.Y + 3, panel.Width - 6, panel.Height - 6), new Color(30, 17, 17));
-        for (int i = 0; i < 18; i++)
+
+        // Dim the gameplay behind the popup.
+        batch.Draw(pixel, view, new Color(0, 0, 0) * 0.72f);
+
+        float slide = 1 - MathHelper.SmoothStep(
+            0, 1, MathHelper.Clamp(elapsed / 0.35f, 0, 1));
+
+        Rectangle panel = new Rectangle(
+            view.Center.X - 300,
+            view.Center.Y - 185 + (int)(slide * 25),
+            600,
+            370);
+
+        Color background = new Color(25, 15, 14);
+        Color border = new Color(145, 94, 53);
+        Color innerBorder = new Color(83, 53, 35);
+        Color textColor = new Color(225, 196, 151);
+        Color mutedText = new Color(168, 139, 105);
+
+        // Main panel and double border.
+        batch.Draw(pixel, panel, border);
+
+        batch.Draw(pixel,
+            new Rectangle(panel.X + 2, panel.Y + 2,
+                panel.Width - 4, panel.Height - 4),
+            background);
+
+        batch.Draw(pixel,
+            new Rectangle(panel.X + 7, panel.Y + 7,
+                panel.Width - 14, panel.Height - 14),
+            innerBorder);
+
+        batch.Draw(pixel,
+            new Rectangle(panel.X + 9, panel.Y + 9,
+                panel.Width - 18, panel.Height - 18),
+            background);
+
+        // Header.
+        CenterText(
+            batch, "WEAPON UNLOCKED",
+            panel.Center.X, panel.Y + 20,
+            0.43f, textColor);
+
+        batch.Draw(pixel,
+            new Rectangle(panel.X + 25, panel.Y + 53,
+                panel.Width - 50, 2),
+            innerBorder);
+
+        // Animation viewport.
+        Rectangle showcase = new Rectangle(
+            panel.Center.X - 175,
+            panel.Y + 67,
+            350,
+            145);
+
+        DrawRoundedPanel(batch, showcase, border, 7);
+
+        DrawRoundedPanel(batch,
+            new Rectangle(showcase.X + 2, showcase.Y + 2,
+                showcase.Width - 4, showcase.Height - 4),
+            new Color(13, 10, 11), 5);
+
+        if (animationFrames.Length > 0)
         {
-            float angle = i * MathHelper.TwoPi / 18 + elapsed * 0.2f;
-            float radius = 50 + (elapsed * 24 + i * 11) % 90;
-            Vector2 point = panel.Center.ToVector2() + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius;
-            batch.Draw(pixel, new Rectangle((int)point.X, (int)point.Y - 35, 3, 3), Color.Gold * 0.65f);
+            int frameIndex = (int)(elapsed / AnimationFrameDuration)
+                % animationFrames.Length;
+
+            Texture2D frame = animationFrames[frameIndex];
+
+            float scale = Math.Min(
+                330f / frame.Width,
+                130f / frame.Height);
+
+            int width = (int)(frame.Width * scale);
+            int height = (int)(frame.Height * scale);
+
+            Rectangle destination = new Rectangle(
+                showcase.Center.X - width / 2,
+                showcase.Center.Y - height / 2,
+                width,
+                height);
+
+            batch.Draw(frame, destination, Color.White);
         }
-        CenterText(batch, "WEAPON UNLOCKED!", panel.Center.X, panel.Y + 28, 0.65f, Color.Gold);
+        else
+        {
+            icon.Draw(batch, new Vector2(
+                showcase.Center.X - icon.Width / 2,
+                showcase.Center.Y - icon.Height / 2));
+        }
+
+        // Weapon information.
         string headline = "QUICK DRAW!";
         string description = "Aim with the mouse and click to fire.";
         string equip = "Press 2 to equip your Pistol.";
+
         if (weapon == WeaponKind.Shotgun)
         {
             headline = "PACK A PUNCH!";
@@ -41,16 +120,90 @@ internal sealed partial class WeaponUnlockPopup
             description = "Throw fire into the fight.";
             equip = "Press 4 to equip your Molotov.";
         }
-        float glow = 0.16f + MathF.Sin(elapsed * 4) * 0.04f;
-        batch.Draw(pixel, new Rectangle(panel.Center.X - 40, panel.Y + 82, 80, 64), Color.Gold * glow);
-        icon.Draw(batch, new Vector2(panel.Center.X - icon.Width / 2, panel.Y + 98));
-        CenterText(batch, headline, panel.Center.X, panel.Y + 160, 0.58f, Color.Wheat);
-        CenterText(batch, description, panel.Center.X, panel.Y + 207, 0.37f, Color.Wheat);
-        CenterText(batch, equip, panel.Center.X, panel.Y + 238, 0.37f, Color.Gold);
-        continueButton = ButtonBounds(view);
-        batch.Draw(pixel, continueButton, new Color(105, 65, 35));
-        CenterText(batch, "CONTINUE / ENTER", view.Center.X, continueButton.Y + 12, 0.4f, Color.Wheat);
+
+        CenterText(batch, headline,
+            panel.Center.X, panel.Y + 222,
+            0.53f, textColor);
+
+        CenterText(batch, description,
+            panel.Center.X, panel.Y + 257,
+            0.34f, mutedText);
+
+        CenterText(batch, equip,
+            panel.Center.X, panel.Y + 284,
+            0.34f, textColor);
+
+        // Continue button, styled like an inventory slot.
+        continueButton = new Rectangle(
+            panel.Center.X - 75,
+            panel.Y + 320,
+            150,
+            34);
+
+                DrawRoundedPanel(batch, continueButton, border, 6);
+
+                DrawRoundedPanel(batch,
+                    new Rectangle(continueButton.X + 2,
+                        continueButton.Y + 2,
+                        continueButton.Width - 4,
+                        continueButton.Height - 4),
+                    new Color(43, 27, 21), 4);
+
+                CenterText(batch, "CONTINUE",
+                    continueButton.Center.X,
+                    continueButton.Y + 8,
+                    0.22f, textColor);
     }
+
+
+    private void DrawRoundedPanel(
+        SpriteBatch batch,
+        Rectangle rect,
+        Color color,
+        int radius = 8)
+    {
+        // Center
+        batch.Draw(pixel,
+            new Rectangle(rect.X + radius, rect.Y,
+                rect.Width - radius * 2, rect.Height),
+            color);
+
+        batch.Draw(pixel,
+            new Rectangle(rect.X, rect.Y + radius,
+                rect.Width, rect.Height - radius * 2),
+            color);
+
+        // Rounded corners
+        for (int y = 0; y < radius; y++)
+        {
+            for (int x = 0; x < radius; x++)
+            {
+                float dx = radius - x - 0.5f;
+                float dy = radius - y - 0.5f;
+
+                if (dx * dx + dy * dy <= radius * radius)
+                {
+                    batch.Draw(pixel,
+                        new Rectangle(rect.X + x, rect.Y + y, 1, 1),
+                        color);
+
+                    batch.Draw(pixel,
+                        new Rectangle(rect.Right - 1 - x, rect.Y + y, 1, 1),
+                        color);
+
+                    batch.Draw(pixel,
+                        new Rectangle(rect.X + x, rect.Bottom - 1 - y, 1, 1),
+                        color);
+
+                    batch.Draw(pixel,
+                        new Rectangle(rect.Right - 1 - x,
+                            rect.Bottom - 1 - y, 1, 1),
+                        color);
+                }
+            }
+        }
+    }
+
 
     private void CenterText(SpriteBatch batch, string text, int x, int y, float scale, Color color)
     {

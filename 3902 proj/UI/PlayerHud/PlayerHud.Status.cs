@@ -48,7 +48,11 @@ internal sealed partial class PlayerHud
                 portrait.Height + 2),
             AccentColor);
 
-        // Draw the original portrait sprite from its spritesheet.
+        Fill(
+            spriteBatch,
+            portrait,
+            new Color(29, 22, 20));
+
         spriteBatch.Draw(
             PlayerSpriteFactory.Instance.OutfitTexture,
             portrait,
