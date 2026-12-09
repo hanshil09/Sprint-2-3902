@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.12.12412.261 stable
+VisualStudioVersion = 18.12.12412.261
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "3902 proj", "3902 proj\3902 proj.csproj", "{6D40A98D-2475-4E97-9B8B-23850E195B31}"
 EndProject
@@ -32,8 +32,8 @@ Global
 		{6D40A98D-2475-4E97-9B8B-23850E195B31}.Release|x64.Build.0 = Release|Any CPU
 		{6D40A98D-2475-4E97-9B8B-23850E195B31}.Release|x86.ActiveCfg = Release|Any CPU
 		{6D40A98D-2475-4E97-9B8B-23850E195B31}.Release|x86.Build.0 = Release|Any CPU
-		{6D40A98D-2475-4E97-9B8B-23850E195B31}.Strict|Any CPU.ActiveCfg = Strict|Any CPU
-		{6D40A98D-2475-4E97-9B8B-23850E195B31}.Strict|Any CPU.Build.0 = Strict|Any CPU
+		{6D40A98D-2475-4E97-9B8B-23850E195B31}.Strict|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D40A98D-2475-4E97-9B8B-23850E195B31}.Strict|Any CPU.Build.0 = Debug|Any CPU
 		{6D40A98D-2475-4E97-9B8B-23850E195B31}.Strict|x64.ActiveCfg = Strict|Any CPU
 		{6D40A98D-2475-4E97-9B8B-23850E195B31}.Strict|x64.Build.0 = Strict|Any CPU
 		{6D40A98D-2475-4E97-9B8B-23850E195B31}.Strict|x86.ActiveCfg = Strict|Any CPU
@@ -50,8 +50,8 @@ Global
 		{1B23F615-A8C3-48ED-820F-A5D235B8C769}.Release|x64.Build.0 = Release|Any CPU
 		{1B23F615-A8C3-48ED-820F-A5D235B8C769}.Release|x86.ActiveCfg = Release|Any CPU
 		{1B23F615-A8C3-48ED-820F-A5D235B8C769}.Release|x86.Build.0 = Release|Any CPU
-		{1B23F615-A8C3-48ED-820F-A5D235B8C769}.Strict|Any CPU.ActiveCfg = Strict|Any CPU
-		{1B23F615-A8C3-48ED-820F-A5D235B8C769}.Strict|Any CPU.Build.0 = Strict|Any CPU
+		{1B23F615-A8C3-48ED-820F-A5D235B8C769}.Strict|Any CPU.ActiveCfg = Debug|Any CPU
+		{1B23F615-A8C3-48ED-820F-A5D235B8C769}.Strict|Any CPU.Build.0 = Debug|Any CPU
 		{1B23F615-A8C3-48ED-820F-A5D235B8C769}.Strict|x64.ActiveCfg = Strict|Any CPU
 		{1B23F615-A8C3-48ED-820F-A5D235B8C769}.Strict|x64.Build.0 = Strict|Any CPU
 		{1B23F615-A8C3-48ED-820F-A5D235B8C769}.Strict|x86.ActiveCfg = Strict|Any CPU
@@ -59,5 +59,8 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {12718E4D-D1CB-4C0A-B701-7671E672ADFF}
 	EndGlobalSection
 EndGlobal
