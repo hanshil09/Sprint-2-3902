@@ -72,7 +72,6 @@ namespace ArmadilloGame
 
         // Gameplay systems
         private readonly RoomFactory roomFactory = new(
-            "Content/Levels/hub-00.room",
             "Content/Levels/desert-01.room",
             "Content/Levels/laboratory-02.room",
             "Content/Levels/stone-03.room",
