@@ -29,7 +29,6 @@ Repository: [hanshil09/Sprint-2-3902](https://github.com/hanshil09/Sprint-2-3902
 | T/Y | Preview previous/next block or interactive-object kind. |
 | U/I | Preview previous/next pickup kind. |
 | O/P | Preview previous/next enemy kind. |
-| Left/Right mouse click | Switch to the previous/next room for testing. |
 | Page Up/Page Down | Keyboard alternative for previous/next room. |
 | F1 | Toggle the full controls and platform/crate legends during play. |
 | E | Debug damage command; damages the player unless protection prevents it. |

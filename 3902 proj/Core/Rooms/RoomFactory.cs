@@ -22,6 +22,7 @@ namespace ArmadilloGame.Core
         public int RoomCount => roomPaths.Length;
 
         public static RoomFactory CreateCampaign() => new(
+            "Content/Levels/hub-00.room",
             "Content/Levels/desert-01.room",
             "Content/Levels/laboratory-02.room",
             "Content/Levels/stone-03.room",

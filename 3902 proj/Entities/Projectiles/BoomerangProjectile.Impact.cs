@@ -30,6 +30,7 @@ internal sealed partial class BoomerangProjectile
         {
             Vector2 end = start + direction * remaining;
             BoomerangWallSweep.Hit? first = null;
+            IBlock firstWall = null;
             foreach (IGameObject obj in objects)
             {
                 if (obj is not IBlock { IsSolid: true } wall)
@@ -40,6 +41,7 @@ internal sealed partial class BoomerangProjectile
                 if (hit.HasValue && (!first.HasValue || hit.Value.Time < first.Value.Time))
                 {
                     first = hit;
+                    firstWall = wall;
                 }
                 else if (hit.HasValue && first.HasValue && MathF.Abs(hit.Value.Time - first.Value.Time) < 0.00001f)
                 {
@@ -59,6 +61,14 @@ internal sealed partial class BoomerangProjectile
             var impact = first.Value;
             HitEnemies(objects, start, impact.Position);
             remaining *= 1 - impact.Time;
+            if (firstWall is Block { Kind: ArmadilloGame.Core.BlockKind.Crate } crate)
+            {
+                crate.Destroy();
+                sparkPosition = impact.Position + new Vector2(sprite.Width / 2f, sprite.Height / 2f);
+                ShowImpact();
+                start = Position = impact.Position;
+                continue;
+            }
             Position = impact.Position + impact.Normal * SurfaceGap;
             RecordImpact(impact.Normal);
             rangeRemaining = FlightRange - remaining;
@@ -83,8 +93,7 @@ internal sealed partial class BoomerangProjectile
     private void RecordImpact(Vector2 normal)
     {
         sparkPosition = Position + new Vector2(sprite.Width / 2f, sprite.Height / 2f);
-        sparkSeconds = 0.18f;
-        impactSound?.Invoke();
+        ShowImpact();
         if (BounceCount == MaximumBounces)
         {
             IsStuck = true;

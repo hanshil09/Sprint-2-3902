@@ -11,19 +11,14 @@ internal sealed partial class WeaponUnlockPopup
     public void Draw(SpriteBatch batch, Rectangle view)
     {
         if (!IsOpen)
+        {
             return;
+        }
 
         // Dim the gameplay behind the popup.
         batch.Draw(pixel, view, new Color(0, 0, 0) * 0.72f);
 
-        float slide = 1 - MathHelper.SmoothStep(
-            0, 1, MathHelper.Clamp(elapsed / 0.35f, 0, 1));
-
-        Rectangle panel = new Rectangle(
-            view.Center.X - 300,
-            view.Center.Y - 185 + (int)(slide * 25),
-            600,
-            370);
+        Rectangle panel = PanelBounds(view);
 
         Color background = new Color(25, 15, 14);
         Color border = new Color(145, 94, 53);
@@ -74,34 +69,7 @@ internal sealed partial class WeaponUnlockPopup
                 showcase.Width - 4, showcase.Height - 4),
             new Color(13, 10, 11), 5);
 
-        if (animationFrames.Length > 0)
-        {
-            int frameIndex = (int)(elapsed / AnimationFrameDuration)
-                % animationFrames.Length;
-
-            Texture2D frame = animationFrames[frameIndex];
-
-            float scale = Math.Min(
-                330f / frame.Width,
-                130f / frame.Height);
-
-            int width = (int)(frame.Width * scale);
-            int height = (int)(frame.Height * scale);
-
-            Rectangle destination = new Rectangle(
-                showcase.Center.X - width / 2,
-                showcase.Center.Y - height / 2,
-                width,
-                height);
-
-            batch.Draw(frame, destination, Color.White);
-        }
-        else
-        {
-            icon.Draw(batch, new Vector2(
-                showcase.Center.X - icon.Width / 2,
-                showcase.Center.Y - icon.Height / 2));
-        }
+        DrawAnimation(batch, showcase);
 
         // Weapon information.
         string headline = "QUICK DRAW!";
@@ -133,82 +101,7 @@ internal sealed partial class WeaponUnlockPopup
             panel.Center.X, panel.Y + 284,
             0.34f, textColor);
 
-        // Continue button, styled like an inventory slot.
-        continueButton = new Rectangle(
-            panel.Center.X - 75,
-            panel.Y + 320,
-            150,
-            34);
-
-                DrawRoundedPanel(batch, continueButton, border, 6);
-
-                DrawRoundedPanel(batch,
-                    new Rectangle(continueButton.X + 2,
-                        continueButton.Y + 2,
-                        continueButton.Width - 4,
-                        continueButton.Height - 4),
-                    new Color(43, 27, 21), 4);
-
-                CenterText(batch, "CONTINUE",
-                    continueButton.Center.X,
-                    continueButton.Y + 8,
-                    0.22f, textColor);
+        DrawContinue(batch, view, border, textColor);
     }
 
-
-    private void DrawRoundedPanel(
-        SpriteBatch batch,
-        Rectangle rect,
-        Color color,
-        int radius = 8)
-    {
-        // Center
-        batch.Draw(pixel,
-            new Rectangle(rect.X + radius, rect.Y,
-                rect.Width - radius * 2, rect.Height),
-            color);
-
-        batch.Draw(pixel,
-            new Rectangle(rect.X, rect.Y + radius,
-                rect.Width, rect.Height - radius * 2),
-            color);
-
-        // Rounded corners
-        for (int y = 0; y < radius; y++)
-        {
-            for (int x = 0; x < radius; x++)
-            {
-                float dx = radius - x - 0.5f;
-                float dy = radius - y - 0.5f;
-
-                if (dx * dx + dy * dy <= radius * radius)
-                {
-                    batch.Draw(pixel,
-                        new Rectangle(rect.X + x, rect.Y + y, 1, 1),
-                        color);
-
-                    batch.Draw(pixel,
-                        new Rectangle(rect.Right - 1 - x, rect.Y + y, 1, 1),
-                        color);
-
-                    batch.Draw(pixel,
-                        new Rectangle(rect.X + x, rect.Bottom - 1 - y, 1, 1),
-                        color);
-
-                    batch.Draw(pixel,
-                        new Rectangle(rect.Right - 1 - x,
-                            rect.Bottom - 1 - y, 1, 1),
-                        color);
-                }
-            }
-        }
-    }
-
-
-    private void CenterText(SpriteBatch batch, string text, int x, int y, float scale, Color color)
-    {
-        Vector2 size = font.MeasureString(text) * scale;
-        batch.DrawString(font, text, new Vector2(x - size.X / 2, y), color,
-            0, Vector2.Zero, scale, SpriteEffects.None, 0);
-    }
 }

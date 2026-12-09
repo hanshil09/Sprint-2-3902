@@ -370,7 +370,7 @@ namespace ArmadilloGame
                 Content.Load<Texture2D>("Sprites/Brown"), uiFont, GameplayColor);
 
             controlsOverlay = new ControlsOverlay(uiFontLarge, GraphicsDevice);
-            weaponUnlockPopup = new WeaponUnlockPopup(GraphicsDevice, uiFontLarge);
+            weaponUnlockPopup = new WeaponUnlockPopup(GraphicsDevice, uiFontLarge, Content);
             campRenderer = new CampRenderer(Content.Load<Texture2D>("Sprites/armadillo-campfire"));
             respawnState = new RespawnState(GraphicsDevice, DrawActiveGameplay,
                 RestoreCheckpoint, () => { StartGame(); RefreshGameplayController(); });
