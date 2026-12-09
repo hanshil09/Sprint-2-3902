@@ -1,0 +1,36 @@
+READABILITY REVIEW
+Author of the code review: Shreya Aradhya 
+Date: December 9, 2026 
+Sprint: 5 
+Files reviewed: CloudRenderer.cs, MazeCloudField.cs, MazeFogRenderer.cs 
+Author of changes: Meera Selvakumar 
+Review time: ~30 minutes
+Specific comments on what is readable and what is not:
+What I noticed was readable:
+CloudRenderer has a clear responsibility for generating and drawing animated clouds. Constants like CloudSpeed and CameraParallax make its behavior easy to adjust.
+MazeCloudField clearly separates texture generation, updating, and drawing. Helper methods like Noise and Hash also keep the procedural calculations organized.
+MazeFogRenderer separates fog rendering, enemy warnings, and exit indicators into distinct methods. Names like DrawWarning and DrawExits make their individual purposes clear.
+What I noticed could be improved:
+CloudRenderer identifies the Crate Workshop using a hardcoded room index, while MazeFogRenderer uses the room name. Using a consistent identification method would definitely improve readability and maintainability.
+MazeCloudField's Refresh method contains multiple different nested calculations for noise, opacity, and visibility. Moving some calculations into helper methods could make this code easier to follow.
+
+CODE QUALITY REVIEW
+Author of the code review: Shreya Aradhya 
+Date: December 9, 2026 
+Sprint: 5 
+Files reviewed: CloudRenderer.cs, MazeCloudField.cs, MazeFogRenderer.cs 
+Author of changes: Meera Selvakumar
+Specific comments on code quality:
+What I noticed:
+The three classes have good separation of responsibilities. CloudRenderer handles background clouds, MazeCloudField generates procedural fog, and MazeFogRenderer manages maze visibility, enemy warnings, and exit indicators.
+CloudRenderer generates its texture once, and MazeCloudField reuses its texture and pixel array and limits refreshes to every 0.08 seconds. All three classes also implement IDisposable to dispose graphics resources.
+Main issue to fix:
+As previously mentioned, CloudRenderer uses a hardcoded room index to identify the Crate Workshop, whereas MazeFogRenderer uses its name. This could cause inconsistencies if room ordering changes. Both should use the same identification approach.
+Maintainability improvement:
+MazeFogRenderer contains a couple hardcoded dimensions and positioning offsets for warning and exit indicators. Moving these into named constants would make future adjustments easier.
+Hypothetical change:
+If additional rooms need different fog or cloud effects, an altered system could allow each room to define its own environmental settings without adding more room-specific conditions to the renderers.
+Checks performed:
+•	Reviewed class responsibilities, rendering logic, and resource management.
+•	Inspected texture refresh conditions and room-identification logic.
+
