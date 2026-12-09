@@ -573,7 +573,7 @@ namespace ArmadilloGame
             float charge = autopilot.Active ? 1f : weapons.MolotovCharge;
             aimPreview.Draw(batch, ActiveRoom, Player, weapons.SelectedKind, charge, aiming);
             Player.Draw(batch);
-            shotgun.Draw(batch, Player);
+            shotgun.Draw(batch, Player, weapons.SelectedKind);
         }
 
         private void DrawBossIntroWorld(Point eagleCenter, float focus, float shake, Action<SpriteBatch> drawProps)
