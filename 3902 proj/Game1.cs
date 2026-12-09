@@ -59,7 +59,6 @@ namespace ArmadilloGame
         private VictoryState victoryState;
         private bool galleryFromVictory;
         private SelfieSpriteFactory selfieSprites;
-        private SelfiePose victoryPose;
         private RespawnState respawnState;
         private BossIntroState bossIntroState;
         private readonly Camera2D bossIntroCamera = new Camera2D(ScreenWidth, ScreenHeight);
@@ -392,10 +391,10 @@ namespace ArmadilloGame
             SpriteFont uiFont = Content.Load<SpriteFont>("Fonts/Controls");
             SpriteFont uiFontLarge = Content.Load<SpriteFont>("Fonts/Controls-Large");
             roomSceneRenderer = new RoomSceneRenderer(spriteBatch, new Point(ScreenWidth, ScreenHeight),
-                Content.Load<Texture2D>("Sprites/Brown"), uiFont);
+                Content.Load<Texture2D>("Sprites/Brown"), uiFont, GameplayColor);
 
             controlsOverlay = new ControlsOverlay(uiFontLarge, GraphicsDevice);
-            weaponUnlockPopup = new WeaponUnlockPopup(GraphicsDevice, uiFontLarge);
+            weaponUnlockPopup = new WeaponUnlockPopup(GraphicsDevice, uiFontLarge, Content);
             campRenderer = new CampRenderer(Content.Load<Texture2D>("Sprites/armadillo-campfire"));
             respawnState = new RespawnState(GraphicsDevice, DrawActiveGameplay,
                 RestoreCheckpoint, () => { StartGame(); RefreshGameplayController(); });
@@ -477,11 +476,10 @@ namespace ArmadilloGame
                 () => selfieShortcut.Update(),
                 () => State == GameState.Gameplay,
                 UpdateGameplayFrame,
-                spriteBatch,
                 () => roomManager.ActiveRoom,
                 room => DrawGameplayWorld(room),
                 batch => barrelStorm.DrawOverlay(batch),
-                DrawHud);
+                (_, room) => DrawHud(room));
 
 
             showcase = new ObjectShowcase();
@@ -615,24 +613,23 @@ namespace ArmadilloGame
             Action<SpriteBatch> drawActors, bool showArenaHud = true)
         {
             Action<SpriteBatch> drawRoomActors = drawActors ?? DrawGameplayActors;
-            roomSceneRenderer.Draw(room, roomManager.ActiveRoomIndex, Player, viewCamera, GameplayColor, batch =>
+            roomSceneRenderer.Draw(room, roomManager.ActiveRoomIndex, Player, viewCamera, batch =>
             {
                 campRenderer.Draw(batch, checkpoints.Camp, checkpoints.IsActive);
                 barrelStorm.DrawParticles(batch);
-                drawRoomActors(batch);
-            }, drawActors ?? Player.Draw, drawEnemies, showArenaHud);
+            }, drawRoomActors, drawActors ?? Player.Draw, drawEnemies, showArenaHud);
         }
 
         private void DrawGameplayActors(SpriteBatch batch)
         {
             DrawAimPreview();
             Player.Draw(batch);
-            shotgun.Draw(batch, Player);
+            shotgun.Draw(batch, Player, weapons.SelectedKind);
         }
 
-        private void DrawBossIntroWorld(float focus, float shake, Action<SpriteBatch> drawProps)
+        private void DrawBossIntroWorld(Point eagleCenter, float focus, float shake, Action<SpriteBatch> drawProps)
         {
-            Point target = (Vector2.Lerp(PlayerBounds().Center.ToVector2(), bossIntroFocus.ToVector2(), focus)
+            Point target = (Vector2.Lerp(PlayerBounds().Center.ToVector2(), eagleCenter.ToVector2(), focus)
                 + new Vector2(0, shake)).ToPoint();
             bossIntroCamera.SnapTo(new Rectangle(target.X, target.Y, 0, 0), ActiveRoom.Level.WorldBounds);
             DrawWorldFromCamera(ActiveRoom, bossIntroCamera, DrawEnemiesWithoutBossHealth, Player.Draw, showArenaHud: false);
@@ -643,14 +640,10 @@ namespace ArmadilloGame
 
         private void DrawEnemiesWithoutBossHealth(SpriteBatch batch) => ActiveRoom.DrawEnemies(batch, showBossHealth: false);
 
-        private void DrawVictoryWorld() =>
-            DrawWorldFromCamera(ActiveRoom, camera, DrawEnemiesWithoutBossHealth, DrawVictoryPose, showArenaHud: false);
-
-        private void DrawVictoryPose(SpriteBatch batch)
-        {
-            Rectangle player = PlayerBounds();
-            victoryPose.Draw(batch, new Point(player.Center.X, player.Bottom));
-        }
+        private void DrawVictoryWorld(SelfiePose pose) =>
+            DrawWorldFromCamera(ActiveRoom, camera, DrawEnemiesWithoutBossHealth,
+                batch => pose.Draw(batch, new Point(PlayerBounds().Center.X, PlayerBounds().Bottom)),
+                showArenaHud: false);
 
         private void CloseBossIntro()
         {
@@ -663,28 +656,7 @@ namespace ArmadilloGame
             bool active = lastFirePhase == Controllers.FirePhase.Pressed
                 || lastFirePhase == Controllers.FirePhase.Held || autopilot.Active;
             float molotovCharge = autopilot.Active ? 1f : weapons.MolotovCharge;
-            aimPreview.Draw(spriteBatch, Player, weapons.SelectedKind, molotovCharge, active, IsAimPointBlocked);
-        }
-
-        // True when a world point sits inside a solid block or a live enemy; the aim guide stops there.
-        private bool IsAimPointBlocked(Point worldPoint)
-        {
-            Room room = roomManager.ActiveRoom;
-            foreach (IBlock block in room.Level.Blocks)
-            {
-                if (block.IsSolid && block.Bounds.Contains(worldPoint))
-                {
-                    return true;
-                }
-            }
-            foreach (IGameObject gameObject in room.Enemies.Objects)
-            {
-                if (gameObject is IEnemy { IsDestroyed: false } enemy && enemy.Bounds.Contains(worldPoint))
-                {
-                    return true;
-                }
-            }
-            return false;
+            aimPreview.Draw(spriteBatch, ActiveRoom, Player, weapons.SelectedKind, molotovCharge, active);
         }
 
         private void DrawHud(Room room)
@@ -952,8 +924,7 @@ namespace ArmadilloGame
             {
                 Rectangle playerBounds = PlayerBounds();
                 camera.SnapTo(playerBounds, ActiveRoom.Level.WorldBounds);
-                victoryPose = SelfieSpriteFactory.CreatePlayer(Player.IsInBallForm, Player.Facing == Direction.Left);
-                victoryState.Open(Player.Inventory.EnergonCollected, playerBounds.Center.X - camera.ViewBounds.Left);
+                victoryState.Open(Player, playerBounds.Center.X - camera.ViewBounds.Left);
                 SetState(GameState.Victory, victoryState);
                 return;
             }
