@@ -95,7 +95,12 @@ internal static class PickupChecks
         Check("releasing aim restores horizontal fire", shot.Position.X > before.X && shot.Position.Y == before.Y);
     }
 
-    private static Level CreateLevel(string symbols) => new Level(LevelParser.Parse(new[] { "[tiles]", "P..." + symbols }).Data);
+    private static Level CreateLevel(string symbols)
+    {
+        string itemsRow = "P..." + symbols;
+        string emptyRow = new string('.', itemsRow.Length);
+        return new Level(LevelParser.Parse(new[] { "[tiles]", itemsRow, emptyRow, emptyRow }).Data);
+    }
 
     private static Player CreatePlayer(Level level) => new Player(level.Items[0].Position, level.Blocks, new ProjectileManager(), gravity: 0);
 

@@ -564,35 +564,35 @@ namespace ArmadilloGame
         }
 
         protected override void Draw(GameTime gameTime)
-{
-    // Title and menu screens render directly at window resolution.
-    if (State == GameState.StartMenu || State == GameState.GameOver)
-    {
-        GraphicsDevice.SetRenderTarget(null);
-        GraphicsDevice.Clear(Color.Black);
+        {
+            // Title and menu screens render directly at window resolution.
+            if (State == GameState.StartMenu || State == GameState.GameOver)
+            {
+                GraphicsDevice.SetRenderTarget(null);
+                GraphicsDevice.Clear(Color.Black);
 
-        currentState.Draw(spriteBatch);
+                currentState.Draw(spriteBatch);
 
-        base.Draw(gameTime);
-        return;
-    }
+                base.Draw(gameTime);
+                return;
+            }
 
-    // Gameplay and other screens retain virtual-resolution rendering.
-    GraphicsDevice.SetRenderTarget(sceneTarget);
-    currentState.Draw(spriteBatch);
+            // Gameplay and other screens retain virtual-resolution rendering.
+            GraphicsDevice.SetRenderTarget(sceneTarget);
+            currentState.Draw(spriteBatch);
 
-    GraphicsDevice.SetRenderTarget(null);
-    GraphicsDevice.Clear(Color.Black);
+            GraphicsDevice.SetRenderTarget(null);
+            GraphicsDevice.Clear(Color.Black);
 
-    spriteBatch.Begin(samplerState: SamplerState.PointClamp);
-    spriteBatch.Draw(
-        sceneTarget,
-        new Rectangle(0, 0, WindowWidth, WindowHeight),
-        Color.White);
-    spriteBatch.End();
+            spriteBatch.Begin(samplerState: SamplerState.PointClamp);
+            spriteBatch.Draw(
+                sceneTarget,
+                new Rectangle(0, 0, WindowWidth, WindowHeight),
+                Color.White);
+            spriteBatch.End();
 
-    base.Draw(gameTime);
-}
+            base.Draw(gameTime);
+        }
 
         private void SetState(GameState state, IGameState screen)
         {
@@ -803,7 +803,7 @@ namespace ArmadilloGame
 
         public bool IsDevMode => devMode;
 
-     
+
 
         private void UpdateGameplay(GameTime gameTime)
         {

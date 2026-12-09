@@ -4,11 +4,11 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.States
 {
-        internal sealed class BossRiseState : IBossState
-        {
-            private readonly Boss boss;
-            private readonly BossConfiguration configuration;
-            private readonly Vector2 floorPoint;
+    internal sealed class BossRiseState : IBossState
+    {
+        private readonly Boss boss;
+        private readonly BossConfiguration configuration;
+        private readonly Vector2 floorPoint;
         private readonly Vector2 hoverPoint;
         private bool backInMiddle;
 

@@ -60,7 +60,7 @@ internal sealed partial class PlayerHud
             Color.White);
 
         // Health to the right of the portrait.
-  
+
 
         HeartMeter.Draw(
             spriteBatch,

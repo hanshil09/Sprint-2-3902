@@ -4,7 +4,7 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.Entities
 {
-   
+
     internal sealed class MovingPlatform : IMovingBlock
     {
         public const int Thickness = 16;

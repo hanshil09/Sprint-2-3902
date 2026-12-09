@@ -29,14 +29,15 @@ internal sealed class PlayerForm
     public bool TryTransform(int newHeight, int newWidth)
     {
         IPlayerState previous = state;
-        if(IsVehicle)
+        if (IsVehicle)
         {
             Rectangle bounds = new Rectangle((int)player.Position.X, (int)(player.Position.Y + Height - newHeight), newWidth, newHeight);
-            if(collisions.IsSpaceAvailable(player, bounds))
+            if (collisions.IsSpaceAvailable(player, bounds))
             {
                 state.Transform();
             }
-        } else
+        }
+        else
         {
             state.Transform();
         }
@@ -49,14 +50,14 @@ internal sealed class PlayerForm
         if (IsVehicle && newState is RobotState)
         {
             ISprite standingSprite = newState.CreateSprite();
-            
+
             Rectangle bounds = new Rectangle((int)player.Position.X,
                 (int)(player.Position.Y + oldHeight - standingSprite.Height), standingSprite.Width, standingSprite.Height);
             if (!collisions.IsSpaceAvailable(player, bounds))
             {
                 return;
             }
-            
+
         }
 
         state = newState;

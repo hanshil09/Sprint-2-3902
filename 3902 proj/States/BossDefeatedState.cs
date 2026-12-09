@@ -5,11 +5,11 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.States
 {
-       internal sealed class BossDefeatedState : IBossState
-       {
-           private readonly Boss boss;
-           private readonly BossConfiguration configuration;
-           private double timer;
+    internal sealed class BossDefeatedState : IBossState
+    {
+        private readonly Boss boss;
+        private readonly BossConfiguration configuration;
+        private double timer;
 
         public BossDefeatedState(Boss boss)
         {

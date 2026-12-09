@@ -17,9 +17,10 @@ internal sealed class WeaponVideoChecks : Game
     {
         _ = new GraphicsDeviceManager(this)
         {
-            PreferredBackBufferWidth = 960, PreferredBackBufferHeight = 540
+            PreferredBackBufferWidth = 960,
+            PreferredBackBufferHeight = 540
         };
-        Content.RootDirectory = Path.GetFullPath("3902 proj/bin/VideoFixCheck/Content");
+        Content.RootDirectory = Path.Combine(AppContext.BaseDirectory, "Content");
     }
     protected override void LoadContent()
     {
@@ -52,7 +53,7 @@ internal sealed class WeaponVideoChecks : Game
             popup.Draw(batch, new Rectangle(0, 0, 960, 540));
             batch.End();
             GraphicsDevice.SetRenderTarget(null);
-            string path = "D:/3902/sprint2/.build-temp/weapon-unlock-" + kind + ".png";
+            string path = Path.Combine(Path.GetTempPath(), "weapon-unlock-" + kind + ".png");
             using var stream = File.Create(path);
             target.SaveAsPng(stream, 960, 540);
             Console.WriteLine($"PASS: {kind} video loads and renders {frames.Length} compiled frames");

@@ -5,7 +5,7 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.Entities
 {
-  
+
     internal sealed class SpringPad : IPlayerTrigger
     {
         public const int LaunchHeightPixels = 352;

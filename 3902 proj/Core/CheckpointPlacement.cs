@@ -64,7 +64,7 @@ internal static class CheckpointPlacement
     }
 
     private static bool IsPermanent(IBlock block) => block is Entities.Block
-        { Kind: not BlockKind.Crate and not BlockKind.ReinforcedCrate and not BlockKind.MorphBallCrate }
+    { Kind: not BlockKind.Crate and not BlockKind.ReinforcedCrate and not BlockKind.MorphBallCrate }
         && block is not IStandingBlock;
 
     private static bool Overlaps(Rectangle body, IReadOnlyList<Rectangle> excluded)

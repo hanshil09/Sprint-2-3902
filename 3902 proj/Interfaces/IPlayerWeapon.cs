@@ -1,6 +1,6 @@
 namespace ArmadilloGame.Interfaces
 {
-    
+
     interface IPlayerWeapon : IProjectile
     {
         void HitEnemy(IEnemy enemy);

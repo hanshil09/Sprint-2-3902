@@ -22,11 +22,15 @@ internal static class RoomProgressChecks
         Console.WriteLine("PASS: " + name);
     }
 
-    private static LevelData CreateData() =>
-        LevelParser.Parse(new[] { "[tiles]", "P.%E", "GGGGG" }).Data;
+    private static LevelData CreateRoomData(params string[] rows)
+    {
+        string emptyRow = new string('.', rows.Max(row => row.Length));
+        return LevelParser.Parse(new[] { "[tiles]", emptyRow, emptyRow }.Concat(rows).ToArray()).Data;
+    }
 
-    private static LevelData CreateCrateData() =>
-        LevelParser.Parse(new[] { "[tiles]", "P...E", "GGGGG" }).Data;
+    private static LevelData CreateData() => CreateRoomData("P.%E", "GGGGG");
+
+    private static LevelData CreateCrateData() => CreateRoomData("P...E", "GGGGG");
 
     private static void CheckDistinctCrateAndDoorSymbols()
     {
@@ -79,7 +83,7 @@ internal static class RoomProgressChecks
 
     private static void CheckBossProgressPersists()
     {
-        LevelData data = LevelParser.Parse(new[] { "[tiles]", "P...m", "GGGGG" }).Data;
+        LevelData data = CreateRoomData("P...m", "GGGGG");
         RoomProgress progress = new RoomProgress();
         progress.RecordBossDefeated();
         Level level = new Level(data, roomProgress: progress);

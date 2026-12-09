@@ -5,7 +5,7 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.Entities
 {
-      internal sealed class PowerUpPickup : IPowerUp
+    internal sealed class PowerUpPickup : IPowerUp
     {
         private readonly ISprite sprite;
         private readonly ItemKind kind;

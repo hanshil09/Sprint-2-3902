@@ -30,9 +30,16 @@ internal static class CrateDropChecks
         Console.WriteLine("PASS: " + name);
     }
 
+    private static string[] RoomRowsWithSpawnHeadroom(params string[] rows)
+    {
+        string emptyRow = new string('.', rows.Max(row => row.Length));
+        return new[] { "[tiles]", emptyRow, emptyRow }.Concat(rows).ToArray();
+    }
+
     private static void CheckShotgunBarrel()
     {
-        LevelParseResult parsed = LevelParser.Parse(new[] { "name: barrel", "[tiles]", "P...j", "GGGGG" });
+        LevelParseResult parsed = LevelParser.Parse(new[] { "name: barrel" }
+            .Concat(RoomRowsWithSpawnHeadroom("P...j", "GGGGG")).ToArray());
         Check("red barrel parses as a Shotgun call container",
             parsed.Success && parsed.Data.CrateDrops.Single().Kind == ItemKind.ShotgunCall);
         var progress = new RoomProgress();
@@ -56,7 +63,7 @@ internal static class CrateDropChecks
 
     private static void CheckReinforcedCrate()
     {
-        LevelData data = LevelParser.Parse(new[] { "[tiles]", "....P.R", "GGGGGGG" }).Data;
+        LevelData data = LevelParser.Parse(RoomRowsWithSpawnHeadroom("....P.R", "GGGGGGG")).Data;
         Level level = new Level(data);
         SupplyCrate crate = level.Blocks.OfType<SupplyCrate>().Single();
         var bomb = new Bomb(crate.Position, new StubSprite(), gravity: 0, createExplosion: () => new StubSprite());
@@ -115,7 +122,7 @@ internal static class CrateDropChecks
         Check("closer solid block shields the reinforced crate", crate.IsSolid
             && blockedPlayer.Position.X + blockedPlayer.Width == wall.Bounds.Left);
 
-        level = new Level(LevelParser.Parse(new[] { "[tiles]", "....P.Q", "GGGGGGG" }).Data);
+        level = new Level(LevelParser.Parse(RoomRowsWithSpawnHeadroom("....P.Q", "GGGGGGG")).Data);
         crate = level.Blocks.OfType<SupplyCrate>().Single();
         player = new Player(Vector2.Zero, level.Blocks, new ProjectileManager());
         player.Transform();

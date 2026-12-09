@@ -45,7 +45,7 @@ namespace ArmadilloGame.Core
 
         public bool HasShotgunCall { get; private set; }
         public int ShotgunAmmo { get; private set; }
-        public int PistolAmmo {get; private set;}
+        public int PistolAmmo { get; private set; }
         public bool ShotgunLoaded => ShotgunAmmo > 0;
 
         public bool TryUseShotgunCall()
@@ -65,7 +65,7 @@ namespace ArmadilloGame.Core
 
         public bool TryFirePistol()
         {
-            if(PistolAmmo == 0) return false;
+            if (PistolAmmo == 0) return false;
             PistolAmmo--;
             return true;
         }

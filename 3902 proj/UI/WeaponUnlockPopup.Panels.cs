@@ -16,19 +16,19 @@ internal sealed partial class WeaponUnlockPopup
         // Continue button, styled like an inventory slot.
         continueButton = ButtonBounds(view);
 
-                DrawRoundedPanel(batch, continueButton, border, 6);
+        DrawRoundedPanel(batch, continueButton, border, 6);
 
-                DrawRoundedPanel(batch,
-                    new Rectangle(continueButton.X + 2,
-                        continueButton.Y + 2,
-                        continueButton.Width - 4,
-                        continueButton.Height - 4),
-                    new Color(43, 27, 21), 4);
+        DrawRoundedPanel(batch,
+            new Rectangle(continueButton.X + 2,
+                continueButton.Y + 2,
+                continueButton.Width - 4,
+                continueButton.Height - 4),
+            new Color(43, 27, 21), 4);
 
-                CenterText(batch, "CONTINUE",
-                    continueButton.Center.X,
-                    continueButton.Y + 8,
-                    0.22f, textColor);
+        CenterText(batch, "CONTINUE",
+            continueButton.Center.X,
+            continueButton.Y + 8,
+            0.22f, textColor);
     }
 
     private void DrawRoundedPanel(

@@ -5,7 +5,7 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.Entities
 {
-  
+
     internal sealed class Goal : IPlayerTrigger
     {
         private readonly ISprite lockedSprite;
