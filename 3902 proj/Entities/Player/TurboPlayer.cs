@@ -5,7 +5,7 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.Entities
 {
-       internal sealed class TurboPlayer : PlayerDecorator
+    internal sealed class TurboPlayer : PlayerDecorator
     {
         public const double Duration = 6000;
         private const float BoostedSpeedScale = 1.7f;

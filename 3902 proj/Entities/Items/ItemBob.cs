@@ -2,7 +2,7 @@ using Microsoft.Xna.Framework;
 
 namespace ArmadilloGame.Entities
 {
-     internal sealed class ItemBob
+    internal sealed class ItemBob
     {
         private const float Amplitude = 3f;
         private const double PeriodSeconds = 1.2;

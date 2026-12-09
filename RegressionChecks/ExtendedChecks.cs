@@ -37,7 +37,8 @@ internal static class ExtendedChecks
                 result.Data.Doors.Count(d => d.Kind.Direction == -1) == 1 && hasForwardDoor != hasGoal);
             Check("exit requires parkour " + path, ParkourCheck.ExitRow(result.Data) < result.Data.PlayerRow);
             Check("physics route reaches exit " + path, ParkourCheck.CanReachExit(result.Data));
-        }        Check("exactly one room has the boss and the beacon", roomData.Count(d => d.Enemies.Any(e => e.Kind == EnemyKind.Warlord)) == 1
+        }
+        Check("exactly one room has the boss and the beacon", roomData.Count(d => d.Enemies.Any(e => e.Kind == EnemyKind.Warlord)) == 1
             && roomData.Single(d => d.Enemies.Any(e => e.Kind == EnemyKind.Warlord)).Objects.Any(o => o.Kind == ObjectKind.Goal));
         Check("reject missing spawn", !LevelParser.Parse(new[] { "[tiles]", "GGG" }).Success);
         Check("reject duplicate spawn", !LevelParser.Parse(new[] { "[tiles]", "PP" }).Success);

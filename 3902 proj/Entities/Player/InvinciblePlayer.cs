@@ -5,7 +5,7 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.Entities
 {
-    
+
     internal sealed class InvinciblePlayer : PlayerDecorator
     {
         public const double Duration = 8000;

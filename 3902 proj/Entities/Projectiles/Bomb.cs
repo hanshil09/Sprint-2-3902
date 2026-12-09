@@ -25,7 +25,7 @@ namespace ArmadilloGame.Entities
 
         public Bomb(Vector2 position, ISprite sprite, IReadOnlyList<IBlock> blocks = null,
             float gravity = Physics.DefaultGravity, Func<ISprite> createExplosion = null,
-            
+
         CollisionManager collisionManager = null,
         Action onExploded = null)
         {

@@ -3,7 +3,7 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.Entities
 {
-    
+
     internal class DamagedPlayer : PlayerDecorator
     {
         private const double DamageDuration = 1000;

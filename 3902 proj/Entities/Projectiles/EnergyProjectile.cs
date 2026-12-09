@@ -32,11 +32,11 @@ namespace ArmadilloGame.Entities
             lifetime = 0;
             IsActive = true;
 
-            if(isAngled)
+            if (isAngled)
             {
                 float angledShotX = (float)(velocity.X * Math.Cos(angleValue) + velocity.Y * Math.Sin(angleValue));
                 float angledShotY = (float)(velocity.X * -1 * Math.Sin(angleValue) + velocity.Y * Math.Cos(angleValue));
-                if(isLeft)
+                if (isLeft)
                 {
                     angledShotY *= -1;
                 }

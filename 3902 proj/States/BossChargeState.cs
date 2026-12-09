@@ -4,7 +4,7 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.States
 {
-    
+
     internal sealed class BossChargeState : IBossState
     {
         private readonly Boss boss;

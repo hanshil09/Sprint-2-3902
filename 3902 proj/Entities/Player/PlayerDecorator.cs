@@ -6,7 +6,7 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.Entities
 {
-    
+
     internal abstract class PlayerDecorator : IPlayer
     {
         private readonly IPlayerHost host;

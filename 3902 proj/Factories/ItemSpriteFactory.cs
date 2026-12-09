@@ -58,11 +58,11 @@ namespace ArmadilloGame.Factories
             {
                 return new TextureRegionSprite(keySprite, new Rectangle(0, 0, 32, 32), ItemSize, ItemSize, Color.White);
             }
-            if(kind == ItemKind.PistolAmmo)
+            if (kind == ItemKind.PistolAmmo)
             {
                 return new TextureRegionSprite(ammoSpriteSheet, new Rectangle(0, 0, 32, 16), ItemSize, AmmoHeight, Color.White);
             }
-            if(kind == ItemKind.ShotgunAmmo)
+            if (kind == ItemKind.ShotgunAmmo)
             {
                 return ProjectileSpriteFactory.Instance.CreateIceSprite(false);
             }

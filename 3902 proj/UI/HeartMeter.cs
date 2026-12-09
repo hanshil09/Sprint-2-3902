@@ -124,4 +124,3 @@ internal static class HeartMeter
         }
     }
 }
-    

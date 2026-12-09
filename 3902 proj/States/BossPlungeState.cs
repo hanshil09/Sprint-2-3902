@@ -4,11 +4,11 @@ using ArmadilloGame.Interfaces;
 
 namespace ArmadilloGame.States
 {
-        internal sealed class BossPlungeState : IBossState
-        {
-            private readonly Boss boss;
-            private readonly BossConfiguration configuration;
-            private readonly Vector2 landing;
+    internal sealed class BossPlungeState : IBossState
+    {
+        private readonly Boss boss;
+        private readonly BossConfiguration configuration;
+        private readonly Vector2 landing;
 
         public BossPlungeState(Boss boss, float targetX)
         {
