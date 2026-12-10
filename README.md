@@ -25,36 +25,8 @@ Press Enter to open the outfit screen. Click either arrow or press Left or Right
 
 ## Controls
 
-| Key / input | Action |
-|---|---|
-| A / D or Left / Right | Move |
-| W / Up / Space | Jump |
-| Shift | Switch between standing and ball forms |
-| Mouse | Aim |
-| Left click | Fire the equipped weapon |
-| X | Recall the boomerang; it bounces four times and sticks on the fifth wall hit |
-| 1 / 2 / 3 / 4 | Select boomerang / pistol / shotgun / molotov |
-| C | Use a medkit |
-| V | Use a shield |
-| G | Spend one Energon charge to activate autopilot |
-| F | Activate a nearby campfire |
-| J | Air boost in the boss room; land to recharge |
-| Tab | Open or close the room preview and weapon menu |
-| F2 / F3 | Open selfie mode / photo gallery |
-| F1 / H | Show controls |
-| Enter | Start or return to a saved camp after death when available |
-| M | Toggle mute |
-| R | Reset the game |
-| Q / Escape | Quit |
-
-### Testing shortcuts
-
-| Key / input | Action |
-|---|---|
-| Right click | Go to the next room |
-| Backtick | Toggle developer controls |
-| Page Up / Page Down | Previous / next room while developer controls are enabled |
-| E | Damage the player while developer controls are enabled |
+See the [gameplay guide](Documentation/GameplayGuide.md#controls) for the
+current control mapping and gameplay details.
 
 ## Breakable crates
 
@@ -62,10 +34,13 @@ Press Enter to open the outfit screen. Click either arrow or press Left or Right
 - Green crates: break by rolling into them in ball form.
 - The foggy Crate Workshop uses green crates only.
 
-## Known issues
+## Current verification status
 
-- Returning to the hub may fail if there is no clear space beside the door.
-- The player may get stuck when overlapping several blocks.
+The latest full automated regression run passed 20 of 28 modes; the eight
+remaining failures and their classifications are listed in the
+[regression-check documentation](RegressionChecks/README.md#current-full-suite-baseline).
+These failures do not all establish gameplay defects or intended behavior.
+Manual gameplay testing was not performed as part of this documentation update.
 
 ## Tools and documentation
 
@@ -97,7 +72,21 @@ dotnet run --project RegressionChecks -- --restart
 dotnet run --project RegressionChecks -- --crate-colors
 ```
 
-Each command prints PASS results and stops if a check fails. These automated checks support manual gameplay testing. The older `--crumbling` suite currently fails its randomized-layout check because randomized crumbling-platform placement is disabled.
+Run all 28 modes and print their individual results and failure output with:
+
+```powershell
+# PowerShell 7 (Windows, macOS, or Linux)
+pwsh -NoProfile -File RegressionChecks/run-all.ps1
+
+# Windows PowerShell 5.1
+powershell -NoProfile -File RegressionChecks/run-all.ps1
+```
+
+The aggregate runner exits unsuccessfully if the build or any mode fails. It
+preserves the existing generated arena preview while running `--arena-render`.
+Automated checks support, but do not replace, manual gameplay testing. The
+`--crumbling` suite currently fails its randomized-layout check because
+crumbling-platform generation is disabled.
 
 - [Analyzer results](Documentation/CodeAnalyzer/Sprint5-Results.md)
 - [Gameplay guide](Documentation/GameplayGuide.md)

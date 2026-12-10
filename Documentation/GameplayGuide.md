@@ -75,7 +75,7 @@ and reset room progress.
 
 ## Pickups and health
 
-Health and maximum health start at 100. Touch pickups to collect them.
+Health and maximum health start at 50. Touch pickups to collect them.
 
 | Pickup | Effect |
 |---|---|
@@ -87,14 +87,13 @@ Health and maximum health start at 100. Touch pickups to collect them.
 | Turbo Boost | Grants six seconds of faster movement. |
 | Energon | Adds one autopilot charge, up to three collected per run. Sources are in Brick Stairway, Stone Switchbacks, and Burning Canyon. Press G in standing form to spend a charge and fight automatically for 2.5 seconds with your equipped weapon and ammo. |
 | Bomb Pack | Increases bomb blast size, up to upgrade level 3. |
-| Max Health Up | Raises maximum health by 20, up to 200, and fully heals. |
+| Max Health Up | Raises maximum health by 20, up to 100, and fully heals. |
 
 Health Cells stay available at full health, and Bomb Packs stay available at
-level 3.
-Max Health upgrades stay available when health and maximum health are both 200;
-they can still heal an injured player at that capacity cap. Stored Medkits,
-Shields, and Energon remain collectible. Repeated Spark Core and Turbo Boost
-pickups refresh their existing effect instead of stacking another decorator.
+level 3. Max Health upgrades stay available when health and maximum health are
+both 100; they can still heal an injured player at that capacity cap. Stored
+Medkits, Shields, and Energon remain collectible. Repeated Spark Core and Turbo
+Boost pickups refresh their existing effect instead of stacking another decorator.
 
 Active shields prevent damage. At zero health, gameplay stops at the game-over
 screen; R resets and Q/Escape quits.
@@ -116,20 +115,11 @@ The lowercase `q` tile is a locked door to room 5; uppercase `Q` is a ball-only 
 
 ## Crumbling platforms
 
-Each new game, including an R reset, selects 2–3 existing elevated platform
-sections per room to crumble when the player stands on them.
-
-| Color | Delay after standing |
-|---|---|
-| Coral | 0.9 seconds |
-| Gold | 1.5 seconds |
-| Purple | 2.3 seconds |
-
-The countdown continues after stepping off. Platforms flash, disappear for at
-least three seconds, and show a faded, non-solid preview for 0.6 seconds before
-returning. Restoration waits if the player occupies their space. Main floor
-tiles, crates, and hazards are excluded from selection. New games reroll the
-selection; layouts can repeat by chance.
+Crumbling-platform generation is currently disabled in level construction, so
+the game does not create crumbling platforms. The regression suite still
+contains checks for the layout and lifecycle helpers, but its randomized-layout
+check fails while generation remains disabled. Whether to re-enable this
+unfinished feature requires team confirmation.
 
 ## Enemies and weapons
 

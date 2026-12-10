@@ -131,3 +131,36 @@ I put weapon breaking and ball-only breaking in `Entities/Objects/Block.cs`, so 
 Automated checks cover all 20 campaign door arrivals, narrow-space spawning, two-wall overlap recovery, slider carrying and pushing, elevator obstruction, boss hiding and protection, all six climbing ledges, and death/victory restarts. Full manual gameplay testing is still separate.
 
 Validation: the Strict game build passed with zero warnings and errors. Boss-stage, climbing-route, restart, and crate-color suites passed. The older crumbling suite passed its contact/lifecycle checks but failed its randomized-layout assertion: `Level.cs` already has `CrumblingPlatformLayout.Apply` commented out. That unrelated layout feature was not enabled or removed by this fix.
+
+## Current working-tree verification — December 9, 2026
+
+The dated sections above preserve their original sprint history. The current
+working-tree verification is:
+
+- The normal solution build passed with zero warnings and errors.
+- The solution Strict build passed with zero warnings and errors. The game
+  project builds as Strict; RegressionChecks remains mapped to Debug.
+- The aggregate runner executed all 28 modes: 20 passed and 8 failed. The
+  failures and their exact assertion messages are recorded in
+  [RegressionChecks/README.md](../../RegressionChecks/README.md#current-full-suite-baseline).
+- Manual gameplay testing was not performed as part of this update.
+
+### Safe maintenance changes
+
+- `Game1` now uses `RoomFactory.CreateCampaign()` rather than repeating the
+  same eight room paths. The factory still receives the identical ordered list.
+- `Defaultlevel.cs`, `LevelParseresult.cs`, and `Levelloadresult.cs` were
+  renamed to `DefaultLevel.cs`, `LevelParseResult.cs`, and `LevelLoadResult.cs`
+  to match their declared types.
+- Removed obsolete commented-out `FirePistol` and `EnemyLedgeInset` code.
+  The angled-shot TODO remains because it represents unfinished work.
+- The Strict solution mapping now builds the game with its Strict rules.
+  Applying `latest-all` and warnings-as-errors to RegressionChecks was tested
+  and produced 31 analyzer errors (including CA1303, CA1508, CA1861, CA2000,
+  CA1310, CA1827, and CA1822). Resolving them would involve broader test
+  cleanup and could affect existing assertions, so the test project remains
+  mapped to Debug rather than suppressing those findings.
+- The CA1859 suppression remains unchanged. Enabling it as a warning exposed
+  15 suggestions across concrete collection fields, factory return types, and
+  injected interface fields. These should be evaluated individually; changing
+  abstractions solely to silence the analyzer was outside this task.
