@@ -1,0 +1,82 @@
+READABILITY REVIEW
+
+Author of the code review: Ashwinameera Selvakumar
+Date of the code review: December 9, 2026
+Sprint number: 5
+Name of the .cs file(s) being reviewed: PlayerInventory.cs,
+PlayerInventoryView.cs, ResourcePickup.cs, and WeaponLoadout.cs
+Author of the .cs file(s) being reviewed: Sammi Mannan (ammo-related changes;
+WeaponLoadout was originally implemented by Armortail)
+Number of minutes taken to complete the review:
+
+Changes reviewed (verified in Git history):
+- November 30, 2026 (a7c0c90, Sammi Mannan): Added pistol and shotgun ammo to
+  PlayerInventory and its view, and changed the pistol unlock amount.
+- December 2, 2026 (57b3bd5, Sammi Mannan): Added the ammo handling to
+  ResourcePickup so collected ammo is added to the weapon loadout.
+
+Specific comments on what is readable and what is not:
+
+What I noticed was readable:
+PlayerInventory uses collectActions to keep most item collection effects in one
+place. TryCollect returns false when an item is not supported, which makes the
+pickup result clear. PlayerInventoryView is a read-only record, so other code
+can inspect inventory values without changing them.
+
+ResourcePickup also reuses one pickup class for several resource types instead
+of repeating the sprite, bobbing, and collection code for every item. Its
+TryCollect method checks whether the player accepted the item before marking
+the pickup as collected, which keeps the same pickup from being counted twice.
+
+What could be improved:
+The ammo amounts are written in both PlayerInventory's collectActions and
+ResourcePickup.TryCollect. For example, pistol ammo adds 10 in both places.
+Keeping the amount in one place would make a future balance change easier and
+would reduce the chance that the inventory amount and weapon ammo get out of
+sync.
+
+The pistol ammo path is also less clear than the other inventory values. The
+PistolAmmo property and TryFirePistol are in PlayerInventory, while
+ResourcePickup also adds ammo to WeaponLoadout. Since those are separate
+objects, it takes some tracing to see which value is used when the player
+fires.
+
+
+CODE QUALITY REVIEW
+
+Author of the code review: Ashwinameera Selvakumar
+Date of the code review: December 9, 2026
+Sprint number: 5
+Name of the .cs file(s) being reviewed: PlayerInventory.cs,
+PlayerInventoryView.cs, ResourcePickup.cs, and WeaponLoadout.cs
+Author of the .cs file(s) being reviewed: Sammi Mannan (ammo-related changes;
+WeaponLoadout was originally implemented by Armortail)
+
+Specific comments on code quality:
+
+What was done well:
+The ammo additions fit into the existing inventory and pickup flow. The pickup
+keeps its collection guard, and the player only receives ammo after TryAddItem
+accepts it. The named PistolUnlockAmmo value also makes the pistol's starting
+amount easy to find.
+
+What could be improved:
+In the current code, weapon firing consumes ammo through WeaponLoadout.TryConsume.
+I could not find a current caller of PlayerInventory.TryFirePistol or a current
+reader of Inventory.PistolAmmo. ResourcePickup increments both the inventory's
+PistolAmmo value and the weapon loadout's pistol ammo, but the firing path only
+decrements the loadout value. This looks like duplicate state left over from an
+earlier firing path. I would keep one source of truth for pistol ammo, or clearly
+document why both values are needed, so a future HUD or feature does not use a
+count that no longer matches the ammo available to fire.
+
+Hypothetical change to the game:
+If we changed a pistol ammo pickup from 10 shots to 15, I would need to update
+the amount in more than one place. Adding another ammo type would also require
+coordinating the item kind, parser or pickup setup, sprite selection, inventory
+collection, and ResourcePickup handling. The current setup is understandable
+for the two ammo types, but a shared ammo definition or one collection method
+would make future additions less error-prone.
+
+I reviewed the source and Git history only; I did not run the game or claim
+manual gameplay testing.
