@@ -46,3 +46,30 @@ The verified rebuild used a separate output folder so it would not overwrite a r
 ```powershell
 dotnet build "3902 proj/3902 proj.csproj" -c Strict -t:Rebuild -p:OutputPath=bin/AnalyzerCheck/net9.0/
 ```
+
+## Current solution and regression analyzer coverage — December 9, 2026
+
+The historical analyzer findings and fixes above are unchanged. In the current
+solution configuration, the Strict solution build now builds the game project
+as Strict and RegressionChecks as Debug; that solution build passed with zero
+warnings and errors.
+
+A direct probe of RegressionChecks with `AnalysisLevel=latest-all` and
+`TreatWarningsAsErrors=true` produced 31 analyzer errors, including CA1303,
+CA1508, CA1861, CA2000, CA1310, CA1827, and CA1822. These include resource
+localization suggestions and test-code findings, one of which flags an
+existing assertion. Because addressing them would require broader test
+refactoring, no analyzer rules were weakened and no assertions were changed;
+RegressionChecks remains mapped to Debug.
+
+The global CA1859 suppression also remains in place. Temporarily enabling the
+rule surfaced 15 suggestions in factory, state, and collection declarations.
+Some concern injected interface types or read-only abstractions; their
+individual design intent needs review before changing types or narrowing the
+suppression. The strict build's zero-warning result does not include those
+suppressed findings.
+
+The current full regression baseline is 20 passing and 8 failing modes. See
+[RegressionChecks/README.md](../../RegressionChecks/README.md#current-full-suite-baseline)
+for the exact assertions and classifications. No manual game testing is
+claimed.

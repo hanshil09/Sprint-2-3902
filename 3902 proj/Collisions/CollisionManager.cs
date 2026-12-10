@@ -11,7 +11,6 @@ namespace ArmadilloGame.Collisions
     internal class CollisionManager
     {
         public const float PlayerFootInset = BlockCollision.PlayerFootInset;
-        //public const int EnemyLedgeInset = BlockCollision.EnemyLedgeInset;
 
         private readonly Action damagePlayer;
         private readonly Action<Door> enterDoor;

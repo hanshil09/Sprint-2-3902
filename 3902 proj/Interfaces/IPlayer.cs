@@ -58,7 +58,6 @@ namespace ArmadilloGame.Interfaces
         bool UseShotgunCall();
 
         bool FireShotgun(bool aimUp = false);
-        //bool FirePistol();
 
         // Weapon loadout: unlock state, ammo, and firing the selected weapon.
         bool IsWeaponUnlocked(WeaponKind kind);

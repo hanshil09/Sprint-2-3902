@@ -54,7 +54,6 @@ namespace ArmadilloGame.Entities
         public virtual bool TryUseEnergon() => Inner.TryUseEnergon();
         public virtual bool UseShotgunCall() => Inner.UseShotgunCall();
         public virtual bool FireShotgun(bool aimUp = false) => Inner.FireShotgun(aimUp);
-        //public virtual bool FirePistol() => Inner.FirePistol();
         public virtual bool IsWeaponUnlocked(WeaponKind kind) => Inner.IsWeaponUnlocked(kind);
         public virtual int WeaponAmmo(WeaponKind kind) => Inner.WeaponAmmo(kind);
         public virtual bool WeaponHasUnlimitedAmmo(WeaponKind kind) => Inner.WeaponHasUnlimitedAmmo(kind);

@@ -1,7 +1,7 @@
 [*.cs]
 
-# Interfaces are intentionally retained at the Game1 integration boundary so
-# implementations can be replaced without changing the game loop.
+# CA1859 reports suggestions across collection fields, factory returns, and
+# injected interfaces. Review them individually before changing abstractions.
 dotnet_diagnostic.CA1859.severity = none
 
 [3902 proj/Core/{RoomFactory,CrumblingPlatformLayout,Level}.cs]

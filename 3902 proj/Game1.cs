@@ -70,15 +70,7 @@ namespace ArmadilloGame
         private IController autopilotSystemController;
 
         // Gameplay systems
-        private readonly RoomFactory roomFactory = new(
-            "Content/Levels/hub-00.room",
-            "Content/Levels/desert-01.room",
-            "Content/Levels/laboratory-02.room",
-            "Content/Levels/stone-03.room",
-            "Content/Levels/metal-04.room",
-            "Content/Levels/crates-05.room",
-            "Content/Levels/hazards-06.room",
-            "Content/Levels/fortress-07.room");
+        private readonly RoomFactory roomFactory = RoomFactory.CreateCampaign();
 
         private CollisionManager collisionManager;
         private RoomManager roomManager;
