@@ -1,0 +1,51 @@
+READABILITY REVIEW
+
+Author of Review: Sami Mannan
+Date of Review: 12-09-2026
+Sprint Number: 5
+Files Being Reviewed: EagleEncounter.cs, EagleEncounter.Progression.cs, EagleAscent.cs
+Author of File(s): Arnav, Hanshil
+Time Elapsed: 16
+
+Notes:
+All three classes are very short, under 100 lines, so they are very easily readable 
+in the sense it's difficult to get lost in them. Most varibales are clear and make 
+sense within the context of the class, and the same notes go for the methods- since 
+they're short, there aren't many methods in the first place, so there is little room 
+nor opportunity for overlap in functionality (internally). The one thing that is 
+unclear is the Instruction string in EagleEncounter, where someone reading can't 
+really tell what the intention of the method is without reading further or inspecting 
+where it is called and how.
+
+Improvements:
+EagleEncounter.Progression breaks naming convention, which is minor but still feels 
+notable- unless that convention comes with being a partial class. I think Instruction
+could use a clearer name, or potentially a comment to better explain its intended 
+purpose- though that might be an indicator of a greater issue that can be more easily 
+solved with a name change. No particular recommendations for EagleAscent, fairly 
+organized class.
+
+
+CODE QUALITY REVIEW
+
+Author of Review: Sami Mannan
+Date of Review: 12-09-2026
+Sprint Number: 5
+Files Being Reviewed: EagleEncounter.cs, EagleEncounter.Progression.cs, EagleAscent.cs
+Author of File(s): Arnav, Hanshil
+Time Elapse: 25
+
+Notes:
+Functionality is split cleanly between these classes and several others, meaning 
+that, as said above, there is little overlap between the jobs of any of the three 
+classes. This comes with the downside of some of these classes coming across as 
+unnecessary except to make another class- say EagleEncounter- appear shorter, with 
+little other impact. Overall a minor code smell, but it does make the project appear 
+more bloated without meaningful impact.
+
+Hypothetical Change:
+Say a modification in another class comes up that requires looking at EagleEncounter 
+for either notes on the methods or some other tweak that needs to be made. The use of 
+partial classes here, where coupling is high compared to other methods, makes it 
+difficult for a new programmer to come in and understand where things are located 
+without having to follow long trees of references between classes.
